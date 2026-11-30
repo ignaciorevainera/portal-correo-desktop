@@ -1,6 +1,6 @@
 # Plan de Implementación: Migración a pnpm, Hardening de Dependencias y Saneamiento de Seguridad
 
-## Phase 1: Actualización de Tech Stack y Migración Base a pnpm
+## Phase 1: Actualización de Tech Stack y Migración Base a pnpm [checkpoint: 5b5efab]
 
 - [x] Task: Actualizar `conductor/tech-stack.md` previo a la implementación (workflow Principio #2) 3c53596
   - [x] Documentar el cambio de gestor de paquetes de `npm` a `pnpm` v12.x (`packageManager`, lockfile estricto, `onlyBuiltDependencies`)
@@ -20,7 +20,7 @@
   - [x] Generar `pnpm-lock.yaml`, eliminar `package-lock.json` y validar `pnpm install --frozen-lockfile`
   - [x] Ejecutar `pnpm test` y confirmar todos los tests de contrato y unitarios en verde
 
-- [~] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) 5b5efab
 
 ## Phase 2: Saneamiento de Vitest 5, Dependencias de Producción y Transitivas
 
