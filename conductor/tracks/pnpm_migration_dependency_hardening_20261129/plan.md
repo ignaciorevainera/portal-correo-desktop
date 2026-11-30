@@ -2,9 +2,9 @@
 
 ## Phase 1: Actualización de Tech Stack y Migración Base a pnpm
 
-- [ ] Task: Actualizar `conductor/tech-stack.md` previo a la implementación (workflow Principio #2)
-  - [ ] Documentar el cambio de gestor de paquetes de `npm` a `pnpm` v12.x (`packageManager`, lockfile estricto, `onlyBuiltDependencies`)
-  - [ ] Documentar las políticas de auditoría de dependencias (`audit:deps` en `release:check`) y la actualización planificada de Electron y Vitest
+- [x] Task: Actualizar `conductor/tech-stack.md` previo a la implementación (workflow Principio #2) 3c53596
+  - [x] Documentar el cambio de gestor de paquetes de `npm` a `pnpm` v12.x (`packageManager`, lockfile estricto, `onlyBuiltDependencies`)
+  - [x] Documentar las políticas de auditoría de dependencias (`audit:deps` en `release:check`) y la actualización planificada de Electron y Vitest
 
 - [ ] Task: Escribir y actualizar tests de contrato de toolchain y release (TDD - Red Phase)
   - [ ] Actualizar `src/test/releaseGate.test.ts` y `src/test/internalReleasePackaging.test.ts` para validar comandos `pnpm run` y la presencia de `audit:deps` en `release:check`
