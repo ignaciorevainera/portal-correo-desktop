@@ -141,7 +141,7 @@
 
 ---
 
-- [ ] **Track: Migración a pnpm, Hardening de Dependencias y Saneamiento de Seguridad en Electron**
+- [~] **Track: Migración a pnpm, Hardening de Dependencias y Saneamiento de Seguridad en Electron**
   *Link: [./tracks/pnpm_migration_dependency_hardening_20261129/index.md](./tracks/pnpm_migration_dependency_hardening_20261129/index.md)*
 
 
