@@ -162,7 +162,7 @@ describe('QuickActionsBar & Shortcut Keys', () => {
       );
       const ctaVnc = screen.getByRole('button', { name: /conexión remota inteligente/i });
       expect(ctaVnc.textContent).toMatch(/vnc/i);
-      expect(ctaVnc.textContent).toMatch(/:5901/);
+      expect(ctaVnc.textContent).not.toMatch(/:5901/);
 
       // 3. MSRA recommended (VNC closed)
       const msraProbe: RemoteProbeResult = {

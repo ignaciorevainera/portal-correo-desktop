@@ -60,4 +60,18 @@ describe('dnsResolver & live network fallback (Zero-Secrets)', () => {
     const res = await resolveNetworkTarget('no_existe_host_9999', mockDns as any);
     expect(res).toBeNull();
   });
+
+  it('returns null promptly when DNS lookup exceeds timeoutMs', async () => {
+    const mockDns = {
+      reverse: vi.fn(),
+      lookup: vi.fn(),
+    };
+
+    const start = Date.now();
+    const res = await resolveNetworkTarget('PC-SLOW-DNS', mockDns as any, undefined, 40);
+    const elapsed = Date.now() - start;
+
+    expect(res).toBeNull();
+    expect(elapsed).toBeLessThan(250);
+  });
 });

@@ -148,4 +148,52 @@ describe('dbService Performance and Parallelization', () => {
     // Initially before connecting or using mssql types, isMssqlLoaded should be false
     expect(dbService.isMssqlLoaded()).toBe(false);
   });
+
+  it('keeps warm SQL pool config (min 2, idleTimeoutMillis 120000)', () => {
+    const cfg = dbService.getSqlConfig();
+    expect(cfg.pool.min).toBe(2);
+    expect(cfg.pool.idleTimeoutMillis).toBe(120000);
+  });
+
+  it('deduplicates concurrent getPool calls while connection is in flight and clears on error', async () => {
+    const configManager = require('../../electron/configManager.cjs');
+    configManager.setConfig({
+      dbServer: '192.0.2.50',
+      dbDatabase: 'TestDB',
+      dbUser: 'usr_test',
+      dbPassword: 'pwd_test',
+      dbPort: 1433,
+    });
+
+    const sqlMod = dbService.getSqlModule();
+    let resolveConnect!: (value: any) => void;
+    const connectSpy = vi.spyOn(sqlMod, 'connect').mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveConnect = resolve;
+        })
+    );
+
+    const p1 = dbService.getPool();
+    const p2 = dbService.getPool();
+    expect(connectSpy).toHaveBeenCalledTimes(1);
+
+    const fakePool = { connected: true };
+    resolveConnect(fakePool);
+    const [r1, r2] = await Promise.all([p1, p2]);
+    expect(r1).toBe(fakePool);
+    expect(r2).toBe(fakePool);
+
+    dbService.resetPool();
+    connectSpy.mockRejectedValueOnce(new Error('ETIMEDOUT'));
+    await expect(dbService.getPool()).rejects.toThrow('ETIMEDOUT');
+
+    connectSpy.mockResolvedValueOnce(fakePool as any);
+    const r3 = await dbService.getPool();
+    expect(r3).toBe(fakePool);
+    expect(connectSpy).toHaveBeenCalledTimes(3);
+
+    connectSpy.mockRestore();
+    configManager.resetConfig();
+  });
 });

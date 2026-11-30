@@ -21,11 +21,25 @@ function getNormalizedDomainSuffix(explicitDomain) {
   return trimmed ? `.${trimmed}` : '';
 }
 
-function resolveNetworkTarget(query, dnsModule = defaultDns, explicitDomain) {
+function resolveNetworkTarget(query, dnsModule = defaultDns, explicitDomain, timeoutMs = 0) {
   return new Promise((resolve) => {
     if (!query || typeof query !== 'string') {
       return resolve(null);
     }
+
+    let settled = false;
+    let timer = null;
+    const finish = (value) => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      resolve(value);
+    };
+
+    if (Number.isFinite(timeoutMs) && timeoutMs > 0) {
+      timer = setTimeout(() => finish(null), timeoutMs);
+    }
+
     const clean = query.trim();
     const suffix = getNormalizedDomainSuffix(explicitDomain);
 
@@ -37,12 +51,12 @@ function resolveNetworkTarget(query, dnsModule = defaultDns, explicitDomain) {
             if (suffix && resolvedHost.toLowerCase().endsWith(suffix.toLowerCase())) {
               resolvedHost = resolvedHost.slice(0, -suffix.length);
             }
-            return resolve({ ip: clean, hostname: resolvedHost });
+            return finish({ ip: clean, hostname: resolvedHost });
           }
-          return resolve({ ip: clean, hostname: clean });
+          return finish({ ip: clean, hostname: clean });
         });
       } else {
-        return resolve({ ip: clean, hostname: clean });
+        return finish({ ip: clean, hostname: clean });
       }
       return;
     }
@@ -58,19 +72,19 @@ function resolveNetworkTarget(query, dnsModule = defaultDns, explicitDomain) {
 
     doLookup(clean, (err, address) => {
       if (!err && address) {
-        return resolve({ ip: address, hostname: clean });
+        return finish({ ip: address, hostname: clean });
       }
 
       // If failed and a corporate domain suffix is configured, try with domain suffix
       if (suffix && !clean.toLowerCase().endsWith(suffix.toLowerCase())) {
         doLookup(`${clean}${suffix}`, (err2, address2) => {
           if (!err2 && address2) {
-            return resolve({ ip: address2, hostname: clean });
+            return finish({ ip: address2, hostname: clean });
           }
-          return resolve(null);
+          return finish(null);
         });
       } else {
-        return resolve(null);
+        return finish(null);
       }
     });
   });

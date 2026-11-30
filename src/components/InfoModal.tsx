@@ -87,9 +87,9 @@ export function InfoModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="w-[calc(100vw-1.5rem)] sm:w-full max-w-md max-h-[calc(100vh-2rem)] flex flex-col p-0 overflow-hidden border border-border/80">
+      <DialogContent className="sm:max-w-155 max-sm:max-w-[calc(100vw-1.5rem)] max-h-[calc(100vh-2rem)] flex flex-col p-0 gap-0 overflow-hidden border border-border/80">
         {/* Cabecera Minimalista con Identidad de Marca */}
-        <DialogHeader className="px-4 sm:px-6 pt-5 sm:pt-6 pb-3.5 sm:pb-4 border-b border-border/60 bg-muted/20 shrink-0">
+        <DialogHeader className="p-4 bg-muted/40 border-b border-border shrink-0">
           <div className="flex items-center gap-3 pr-6">
             <IconWell className="border border-primary/20 shrink-0">
               <img
@@ -115,8 +115,8 @@ export function InfoModal({
         </DialogHeader>
 
         {/* Contenido / Capacidades Principales con Scroll Adaptativo */}
-        <div className="px-4 sm:px-6 py-0 text-xs overflow-y-auto flex-1">
-          <div className="py-4 sm:py-5 space-y-2.5 sm:space-y-3">
+        <div className="p-5 space-y-6 text-xs overflow-y-auto flex-1">
+          <div className="space-y-2.5 sm:space-y-3">
             <span className="text-micro font-semibold text-muted-foreground block">
               Capacidades Principales
             </span>
@@ -147,7 +147,7 @@ export function InfoModal({
             </Card>
           </div>
 
-          <div className="pb-4 sm:pb-5 space-y-2 sm:space-y-3">
+          <div className="space-y-2 sm:space-y-3">
             <span className="text-micro font-semibold text-muted-foreground block">
               Acceso Directo
             </span>
@@ -172,7 +172,7 @@ export function InfoModal({
         </div>
 
         {/* Footer Minimalista */}
-        <DialogFooter className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-border/60 bg-muted/20 flex items-center justify-end shrink-0">
+        <DialogFooter className="p-3 bg-muted/30 border-t border-border flex justify-end shrink-0">
           <Button
             type="button"
             variant="outline"

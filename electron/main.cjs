@@ -135,6 +135,7 @@ pingSessions = createPingSessions({
 });
 
 let gateState = null;
+let gatePromise = null;
 let gateProvider = null;
 let bootstrapConfig = null;
 let bootstrapPath = '';
@@ -167,41 +168,52 @@ function initializeBootstrap() {
   });
 }
 
-async function runGate() {
-  if (testHarness.isMockMode) {
-    gateState = testHarness.getMockGateState();
-    logger.info('Gate en modo E2E mock autorizado automáticamente');
+async function runGate(options = {}) {
+  if (gatePromise && !options.force) {
+    return gatePromise;
+  }
+  const currentRun = (async () => {
+    if (testHarness.isMockMode) {
+      gateState = testHarness.getMockGateState();
+      logger.info('Gate en modo E2E mock autorizado automáticamente');
+      return gateState;
+    }
+    try {
+      if (!gateProvider) {
+        gateProvider = createConfigProvider(bootstrapConfig, {
+          isPackaged: app.isPackaged,
+          logger,
+          localConfigPath: path.join(path.resolve(__dirname, '..'), 'portal-correo-desktop.config.local.json'),
+        });
+      }
+      gateState = await evaluateGate({ provider: gateProvider, logger });
+      if (gateState && gateState.status === 'READY') {
+        // Pre-calentamiento asíncrono no bloqueante del pool SQL para eliminar latencia en la primera búsqueda
+        dbService.getPool().catch((err) => {
+          logger.warn('Pre-calentamiento de pool SQL diferido falló', { error: err && err.message });
+        });
+      }
+    } catch (err) {
+      configManager.resetConfig();
+      const code = err instanceof ConfigError ? err.code : 'NO_CONFIG';
+      gateState = {
+        status: code === 'NO_CONFIG' ? 'NO_CONFIG' : 'BLOCKED',
+        code,
+        message: err && err.message ? err.message : 'No se pudo verificar la configuración corporativa',
+        source: 'none',
+        configPath: bootstrapPath,
+        environment: describeEnvironment(),
+      };
+    }
+    logger.info('Estado del gate', { status: gateState.status, code: gateState.code });
     return gateState;
-  }
-  try {
-    if (!gateProvider) {
-      gateProvider = createConfigProvider(bootstrapConfig, {
-        isPackaged: app.isPackaged,
-        logger,
-        localConfigPath: path.join(path.resolve(__dirname, '..'), 'portal-correo-desktop.config.local.json'),
-      });
+  })().finally(() => {
+    if (gatePromise === currentRun) {
+      gatePromise = null;
     }
-    gateState = await evaluateGate({ provider: gateProvider, logger });
-    if (gateState && gateState.status === 'READY') {
-      // Pre-calentamiento asíncrono no bloqueante del pool SQL para eliminar latencia en la primera búsqueda
-      dbService.getPool().catch((err) => {
-        logger.warn('Pre-calentamiento de pool SQL diferido falló', { error: err && err.message });
-      });
-    }
-  } catch (err) {
-    configManager.resetConfig();
-    const code = err instanceof ConfigError ? err.code : 'NO_CONFIG';
-    gateState = {
-      status: code === 'NO_CONFIG' ? 'NO_CONFIG' : 'BLOCKED',
-      code,
-      message: err && err.message ? err.message : 'No se pudo verificar la configuración corporativa',
-      source: 'none',
-      configPath: bootstrapPath,
-      environment: describeEnvironment(),
-    };
-  }
-  logger.info('Estado del gate', { status: gateState.status, code: gateState.code });
-  return gateState;
+  });
+  gatePromise = currentRun;
+  return currentRun;
 }
 
 async function resolveVncSecret() {
@@ -493,16 +505,19 @@ ipcMain.handle('pcd:open-external', async (_event, url) => {
 
 // Operational IPC Handlers (Direct access without lock screen)
 ipcMain.handle('pcd:security-status', async () => {
+  if (gatePromise) await gatePromise;
   if (!gateState) await runGate();
   return gateState;
 });
 
 ipcMain.handle('pcd:security-retry', async () => {
   gateProvider = null;
-  return await runGate();
+  gateState = null;
+  return await runGate({ force: true });
 });
 
 ipcMain.handle('pcd:diagnostics', async () => {
+  if (gatePromise) await gatePromise;
   if (!gateState) await runGate();
   return {
     gate: gateState,
@@ -573,13 +588,29 @@ ipcMain.handle('pcd:search-terminal', async (_event, query) => {
     }
   }
 
+  if (gatePromise) {
+    await gatePromise;
+  } else if (!gateState) {
+    await runGate();
+  }
+
+  const cleanQuery = typeof query === 'string' ? query.trim() : '';
+  const earlyDnsPromise =
+    cleanQuery && !dnsResolver.isIpAddress(cleanQuery)
+      ? dnsResolver.resolveNetworkTarget(cleanQuery, undefined, undefined, 1000).catch(() => null)
+      : null;
+
   try {
     const raw = await dbService.getTerminalInfo(query);
     if (raw) {
       let ip = raw.ip || '';
+      const dnsTarget = raw.pc || cleanQuery;
 
       try {
-        const netTarget = await dnsResolver.resolveNetworkTarget(raw.pc || query);
+        const netTarget =
+          earlyDnsPromise && dnsTarget.toLowerCase() === cleanQuery.toLowerCase()
+            ? await earlyDnsPromise
+            : await dnsResolver.resolveNetworkTarget(dnsTarget, undefined, undefined, ip ? 1000 : 2500);
         if (netTarget && netTarget.ip) {
           ip = netTarget.ip;
         }
@@ -612,7 +643,7 @@ ipcMain.handle('pcd:search-terminal', async (_event, query) => {
 
   // Fallback: Try resolving directly on the live corporate network via DNS / IP
   try {
-    const netTarget = await dnsResolver.resolveNetworkTarget(query);
+    const netTarget = (earlyDnsPromise && (await earlyDnsPromise)) || (await dnsResolver.resolveNetworkTarget(query));
     if (netTarget && netTarget.ip) {
       const data = dnsResolver.createLiveNetworkTerminal(netTarget.hostname, netTarget.ip);
       return { source: 'network', data };

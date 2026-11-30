@@ -29,31 +29,50 @@ function getSqlConfig(options = {}) {
     },
     pool: {
       max: 10,
-      min: 0,
-      idleTimeoutMillis: 30000,
+      min: 2,
+      idleTimeoutMillis: 120000,
     },
   };
 }
 
 let pool = null;
+let poolPromise = null;
 
 async function getPool() {
   if (pool && pool.connected) return pool;
+  if (poolPromise) return poolPromise;
   const sqlCfg = getSqlConfig();
   if (!sqlCfg.server || !sqlCfg.user || !sqlCfg.password) {
     throw new Error('Configuración SQL no inicializada. Requiere autenticación corporativa.');
   }
   const sqlMod = getSqlModule();
-  pool = await sqlMod.connect(sqlCfg);
-  return pool;
+  const pending = Promise.resolve(sqlMod.connect(sqlCfg)).then(
+    (connectedPool) => {
+      if (poolPromise === pending) {
+        pool = connectedPool;
+        poolPromise = null;
+      }
+      return connectedPool;
+    },
+    (err) => {
+      if (poolPromise === pending) {
+        poolPromise = null;
+      }
+      throw err;
+    }
+  );
+  poolPromise = pending;
+  return pending;
 }
 
 function setPool(p) {
   pool = p;
+  poolPromise = null;
 }
 
 function resetPool() {
   pool = null;
+  poolPromise = null;
 }
 
 async function checkStatus() {

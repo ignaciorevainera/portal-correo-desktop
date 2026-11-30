@@ -73,7 +73,7 @@ test.describe('E2E Suite 11: CTA de conexión remota con prioridad de ancho', ()
 
     // El probe remoto usa fallback sin IPC en e2e (electronClient.ts:259-273);
     // esperamos el estado estable del label antes de medir.
-    await expect(cta).toContainText(/Conectar VNC :\d{4}/, { timeout: 15000 });
+    await expect(cta).toContainText(/Conectar VNC/, { timeout: 15000 });
     await expect(page.getByText('Detectando acceso...')).toHaveCount(0, { timeout: 15000 });
 
     const measures = new Map<number, CtaMetrics>();

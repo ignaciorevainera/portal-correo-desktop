@@ -119,7 +119,7 @@ export function QuickActionsBar({
   const recommendedMethod = remoteProbe?.recommendedMethod ?? "vnc";
 
   let ctaIcon = <MonitorPlay className="h-3.5 w-3.5 shrink-0 text-link mr-1" />;
-  let ctaLabel = `Conectar VNC :${remoteProbe?.vncPort || 5901}`;
+  let ctaLabel = "Conectar VNC";
 
   if (isProbingRemote) {
     ctaIcon = (
