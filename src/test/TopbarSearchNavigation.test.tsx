@@ -714,4 +714,32 @@ describe('Topbar Search and Keyboard Navigation', () => {
     expect(screen.queryByText('Conectado')).not.toBeInTheDocument();
     expect(screen.queryByText('Sin conexión')).not.toBeInTheDocument();
   });
+
+  it('pega el portapapeles en el buscador sin buscar hasta Enter', async () => {
+    const onSelectTerminal = vi.fn();
+    render(
+      <ThemeProvider>
+        <Topbar onSelectTerminal={onSelectTerminal} />
+      </ThemeProvider>
+    );
+
+    const input = screen.getByRole('combobox', { name: /buscar terminal/i });
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent('pcd:app-autofocus-search', {
+          detail: { isValid: true, query: '198.51.100.22', type: 'none' },
+        }),
+      );
+    });
+
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue('198.51.100.22');
+    expect(onSelectTerminal).not.toHaveBeenCalled();
+
+    await flushPointerDownListener();
+    expect((input as HTMLInputElement).selectionStart).toBe(13);
+
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onSelectTerminal).toHaveBeenCalledWith('198.51.100.22');
+  });
 });

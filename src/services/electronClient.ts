@@ -491,7 +491,6 @@ export interface AutofocusSearchPayload {
   isValid: boolean;
   query: string;
   type: 'ip' | 'hostname' | 'none';
-  autoSearch: boolean;
 }
 
 export function subscribeToAutofocusSearch(

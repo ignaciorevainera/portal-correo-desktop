@@ -194,9 +194,6 @@ export default function App(): React.JSX.Element {
       window.dispatchEvent(
         new CustomEvent("pcd:app-autofocus-search", { detail: payload }),
       );
-      if (payload.autoSearch && payload.query) {
-        handleSelectTerminal(payload.query);
-      }
     });
 
     return () => {

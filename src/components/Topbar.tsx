@@ -155,18 +155,19 @@ export function Topbar({
   useEffect(() => {
     const handleAutofocusSearch = (e: any) => {
       const payload = e.detail;
-      if (inputRef.current) {
-        inputRef.current.focus();
-        if (payload && payload.query) {
-          setQuery(payload.query);
-          if (payload.autoSearch) {
-            handleSubmit(payload.query);
-          } else {
-            inputRef.current.select();
-          }
-        } else {
-          inputRef.current.select();
-        }
+      if (!inputRef.current) return;
+
+      inputRef.current.focus();
+      const text = typeof payload?.query === "string" ? payload.query : "";
+      if (text) {
+        setQuery(text);
+        setActiveValue("");
+        setIsOpen(false);
+        window.setTimeout(() => {
+          inputRef.current?.setSelectionRange(text.length, text.length);
+        }, 0);
+      } else {
+        inputRef.current.select();
       }
     };
     window.addEventListener("pcd:app-autofocus-search", handleAutofocusSearch);

@@ -17,7 +17,6 @@ const dbService = require('./dbService.cjs');
 const configManager = require('./configManager.cjs');
 const systemTools = require('./systemTools.cjs');
 const dnsResolver = require('./dnsResolver.cjs');
-const { parseClipboardQuery } = require('./clipboardParser.cjs');
 const { generateSubnetRange, scanSubnetBatch } = require('./subnetScanner.cjs');
 const hostnameResolver = require('./hostnameResolver.cjs');
 const { checkForUpdates, downloadUpdateFile } = require('./updaterService.cjs');
@@ -1020,11 +1019,13 @@ function registerGlobalSearchShortcut(win) {
       }
       win.focus();
 
-      // Read clipboard and parse query
-      const rawClipboard = clipboard.readText();
-      const parsed = parseClipboardQuery(rawClipboard);
+      const query = clipboard.readText().trim().slice(0, 30);
 
-      win.webContents.send('pcd:trigger-autofocus-search', parsed);
+      win.webContents.send('pcd:trigger-autofocus-search', {
+        isValid: Boolean(query),
+        query,
+        type: 'none',
+      });
     });
   } catch (err) {
     console.error('[GlobalShortcut] Failed to register CommandOrControl+Space:', err);
@@ -1110,7 +1111,6 @@ function createMonitorInfrastructure() {
           isValid: false,
           query: '',
           type: 'none',
-          autoSearch: false,
         });
       }
     },
