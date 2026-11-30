@@ -1,7 +1,7 @@
 # Technology Stack: Portal Correo Desktop
 
 ## 1. Application Architecture & Runtime
-- **Desktop Runtime:** Electron (Proceso Main y Renderer desacoplados con IPC seguro y `contextIsolation: true`; migración planificada a línea estable `45.x`).
+- **Desktop Runtime:** Electron `45.5.0` (Proceso Main y Renderer desacoplados con IPC seguro y `contextIsolation: true`).
   - Ventana sin marco nativo de Windows (`frame: false`), dimensiones compactas `1020x680` (min `860x560`) y captura de mensaje `WM_INITMENU` (`0x0116`).
   - Canales IPC para control de ventana (`minimizeWindow`, `maximizeWindow`, `closeWindow`) y apertura segura de enlaces corporativos (`shell.openExternal`).
 - **Runtime Environment & Package Manager:** Node.js >= 22.12 (LTS v24.x / v26.x, fijado en `.nvmrc` y `engines`) / `pnpm` v12.x (`packageManager`, `pnpm-lock.yaml` con `--frozen-lockfile`, `node-linker=hoisted` en `.npmrc` y `allowBuilds` en `pnpm-workspace.yaml` para restringir lifecycle scripts).
@@ -36,7 +36,7 @@
 - **KACE & Wake-on-LAN Bridge:** Módulo `electron/kaceBridge.cjs` para invocación validada de Wake-on-LAN (`kwol.exe` o socket UDP) y sincronización forzada de inventario corporativo (`runkbot.exe 4 0`).
 
 ## 5. Testing & Tooling
-- **Unit & Service Testing:** Vitest (actualización planificada a línea `5.x`) para pruebas unitarias de lógica pura, parsers, validaciones, auditoría Zero-Secrets y servicios SQL (`pnpm test`).
+- **Unit & Service Testing:** Vitest `5.1.2` para pruebas unitarias de lógica pura, parsers, validaciones, auditoría Zero-Secrets y servicios SQL (`pnpm test`).
 - **End-to-End (E2E) Testing:** Playwright Test Suite (`pnpm run test:e2e`, `pnpm run test:e2e:ui`) con arquitectura Page Object Model (POM) en `e2e/pom/` y Test Harness de IPC dual (Mock por defecto / Live opcional con `PCD_E2E_MODE=mock|live`).
 - **Quality & Security Gates:** Obligatorio para Conductor y enlazado al pipeline de pre-release (`pnpm run release:check`), incluyendo auditoría de dependencias (`audit:deps`: `pnpm audit --audit-level=high`), auditoría Zero-Secrets, auditoría de contraste, build y E2E, bloqueando `release:build` ante cualquier falla.
 - **Code Quality:** ESLint + Prettier.

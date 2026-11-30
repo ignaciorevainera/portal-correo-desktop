@@ -175,13 +175,13 @@ conservan.
 
 Todo cambio de superficies, tokens o componentes debe pasar, con salida real:
 
-- `npm test` — suite completa en verde.
-- `npm run build` — TypeScript y bundle sin errores.
-- `npm run audit:contrast` — contraste de tokens con las excepciones documentadas.
+- `pnpm test` — suite completa en verde.
+- `pnpm run build` — TypeScript y bundle sin errores.
+- `pnpm run audit:contrast` — contraste de tokens con las excepciones documentadas.
 - `node scripts/check-contrast.mjs` — exit 0 con las excepciones medidas.
   `--strict` es diagnóstico: ignora las excepciones y falla a propósito con los
   pares aceptados de tintes.
-- `npx vitest run src/test/designContract.test.ts` — ratchet en **0/0/0/1**
+- `pnpm exec vitest run src/test/designContract.test.ts` — ratchet en **0/0/0/1**
   (paleta fija, sombras propias, radios pelados y `z-index` manual). El ratchet
   sólo puede bajar: si un cambio sube cualquiera de esos conteos, no entra.
 

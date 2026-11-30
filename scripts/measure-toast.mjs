@@ -22,7 +22,7 @@ const tailwindFile = fs
   .readdirSync(assetsDir)
   .find((f) => /^index-.*\.css$/.test(f));
 if (!tailwindFile) {
-  console.error("No se encontró dist/assets/index-*.css (corré `npm run build`).");
+  console.error("No se encontró dist/assets/index-*.css (corré `pnpm run build`).");
   process.exit(1);
 }
 const tailwindCss = fs.readFileSync(path.join(assetsDir, tailwindFile), "utf8");

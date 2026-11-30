@@ -31,16 +31,17 @@ local no versionado.
    usa las variables de entorno del proceso o ese archivo.
 
 ```bash
-npm ci                 # Instala desde package-lock.json, sin deriva de versiones
-npm run dev            # Vite en modo web
-npx electron .         # Escritorio (variables PCD_* o el config local)
-npm run build
-npm test
-npm run audit:deps     # Fallo si hay vulnerabilidades high/critical
+corepack enable
+pnpm install --frozen-lockfile
+pnpm run dev           # Vite en modo web
+pnpm exec electron .   # Escritorio (variables PCD_* o el config local)
+pnpm run build
+pnpm test
+pnpm run release:check # Auditoría Zero-Secrets, audit:deps, contraste, build y E2E
 ```
 
-Tras clonar usá `npm ci`, no `npm install`: el lockfile versionado fija las versiones
-auditadas. `npm audit --omit=dev` no alcanza porque Electron se empaqueta en la app.
+Tras clonar usá `pnpm install --frozen-lockfile`: el lockfile versionado fija las
+versiones auditadas y `pnpm audit --audit-level=high` valida tanto producción como Electron.
 
 ### Modelo de configuración en producción
 
@@ -68,8 +69,8 @@ sandbox`). En una máquina sin esa restricción el sandbox se mantiene.
 Si querés forzarlo desde el principio, sin esperar el primer fallo:
 
 ```powershell
-$env:PCD_COMPAT_MODE = "1"; npx electron .
-npm run electron:compat
+$env:PCD_COMPAT_MODE = "1"; pnpm exec electron .
+pnpm run electron:compat
 ```
 
 ### `GPU process launch failed: error_code=18` / `GPU process isn't usable. Goodbye.`
@@ -90,16 +91,16 @@ debería volver a aparecer. Variables de entorno disponibles:
 Ejemplos en PowerShell:
 
 ```powershell
-$env:PCD_ENABLE_GPU = "1"; npx electron .
-$env:PCD_COMPAT_MODE = "1"; npx electron .
+$env:PCD_ENABLE_GPU = "1"; pnpm exec electron .
+$env:PCD_COMPAT_MODE = "1"; pnpm exec electron .
 
 # Atajo equivalente a PCD_COMPAT_MODE=1
-npm run electron:compat
+pnpm run electron:compat
 ```
 
-### `Failed to load URL: http://localhost:5173` al usar `npx electron .`
+### `Failed to load URL: http://localhost:5173` al usar `pnpm exec electron .`
 
 Es esperado: en modo desarrollo la app intenta el servidor de Vite y, si no está
-corriendo, carga automáticamente `dist/index.html`. Ejecute `npm run build` antes
-o use `npm run electron:dev` para levantar Vite y Electron juntos.
+corriendo, carga automáticamente `dist/index.html`. Ejecute `pnpm run build` antes
+o use `pnpm run electron:dev` para levantar Vite y Electron juntos.
 
