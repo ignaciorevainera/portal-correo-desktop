@@ -1,0 +1,71 @@
+# Plan de Implementación: Migración a pnpm, Hardening de Dependencias y Saneamiento de Seguridad
+
+## Phase 1: Actualización de Tech Stack y Migración Base a pnpm
+
+- [ ] Task: Actualizar `conductor/tech-stack.md` previo a la implementación (workflow Principio #2)
+  - [ ] Documentar el cambio de gestor de paquetes de `npm` a `pnpm` v12.x (`packageManager`, lockfile estricto, `onlyBuiltDependencies`)
+  - [ ] Documentar las políticas de auditoría de dependencias (`audit:deps` en `release:check`) y la actualización planificada de Electron y Vitest
+
+- [ ] Task: Escribir y actualizar tests de contrato de toolchain y release (TDD - Red Phase)
+  - [ ] Actualizar `src/test/releaseGate.test.ts` y `src/test/internalReleasePackaging.test.ts` para validar comandos `pnpm run` y la presencia de `audit:deps` en `release:check`
+  - [ ] Crear `src/test/packageManagerConfig.test.ts` verificando `packageManager`, `engines`, `.nvmrc`, configuración de `pnpm` (`.npmrc` / `onlyBuiltDependencies`), `pnpm-lock.yaml`, ausencia de `package-lock.json` y resolución segura en `scripts/patch-esbuild.cjs`
+  - [ ] Crear `src/test/devElectronScript.test.ts` definiendo el comportamiento esperado del lanzador concurrente nativo para `electron:dev` (arranque de Vite + Electron y apagado limpio sin `concurrently` implícito)
+  - [ ] Ejecutar los tests nuevos/actualizados y confirmar que fallan antes de implementar
+
+- [ ] Task: Migrar el repositorio de `npm` a `pnpm` y hacer pasar los tests (TDD - Green Phase)
+  - [ ] Agregar `.nvmrc`, `packageManager` y `engines` en `package.json`, y configurar `.npmrc` / `pnpm-workspace.yaml` (layout compatible con `electron-builder` en Windows y lista explícita de `onlyBuiltDependencies`)
+  - [ ] Actualizar `scripts/patch-esbuild.cjs` para resolver `esbuild` mediante `require.resolve` (sin asumir ruta plana en `node_modules`) y verificar si el parche sigue siendo necesario
+  - [ ] Implementar `scripts/dev-electron.cjs` para reemplazar `concurrently` en `electron:dev`
+  - [ ] Actualizar los scripts de `package.json` (`release:check`, `release:build`, `audit:deps`, `electron:dev`) a `pnpm`
+  - [ ] Generar `pnpm-lock.yaml`, eliminar `package-lock.json` y validar `pnpm install --frozen-lockfile`
+  - [ ] Ejecutar `pnpm test` y confirmar todos los tests de contrato y unitarios en verde
+
+- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+
+## Phase 2: Saneamiento de Vitest 5, Dependencias de Producción y Transitivas
+
+- [ ] Task: Definir tests de contrato para overrides y auditoría de producción (TDD - Red Phase)
+  - [ ] Ampliar `src/test/packageManagerConfig.test.ts` para verificar que los overrides necesarios contra vulnerabilidades transitivas (`@azure/msal-node`, `glob`, `minimatch`) estén declarados o resueltos a versiones seguras
+  - [ ] Capturar estado previo con `pnpm audit` y confirmar falla del test de contrato antes del saneamiento
+
+- [ ] Task: Actualizar Vitest (3 → 5) y dependencias de testing compatibles (TDD - Green Phase)
+  - [ ] Actualizar `vitest` a `^5.x` (y revisar compatibilidad con `vite`, `jsdom` y `@testing-library/react`) eliminando `tinypool` (critical) y `@vitest/mocker` (moderate)
+  - [ ] Ajustar `vite.config.ts` o `src/test/setup.ts` ante cualquier cambio de API de Vitest 5 sin reducir cobertura
+  - [ ] Ejecutar `pnpm test` y verificar 100% de la suite unitaria en verde
+
+- [ ] Task: Corregir vulnerabilidades de producción (`@azure/msal-node`) y transitivas (`glob`, `minimatch`)
+  - [ ] Actualizar dependencias o configurar `pnpm.overrides` para corregir `@azure/msal-node` (high, vía `mssql` / `@azure/identity`) y transitivas `moderate` sin degradar `mssql` ni `electron-builder`
+  - [ ] Regenerar `pnpm-lock.yaml` y validar `pnpm audit --prod` en **0 vulnerabilidades**
+  - [ ] Ejecutar tests de `dbService`, `securityAudit` y `packageManagerConfig` confirmando todo en verde
+
+- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+
+## Phase 3: Actualización de Electron, Validación E2E (Playwright) y Empaquetado Windows
+
+- [ ] Task: Validar línea base de compatibilidad de Electron y tests de proceso principal (TDD - Red/Baseline)
+  - [ ] Revisar matriz de compatibilidad entre última versión estable de `electron`, `@playwright/test` (`_electron.launch`) y `electron-builder ^26.18.0`
+  - [ ] Ejecutar tests del proceso principal (`compatMode.test.ts`, `mainProcessOptimizations.test.ts`, `monitorSecurity.test.ts`, `windowControls.test.ts`, `monitorMainWiring.test.ts`) como línea base
+
+- [ ] Task: Actualizar Electron y eliminar vulnerabilidades restantes de runtime
+  - [ ] Actualizar `electron` (desde `^34.2.0`) y `@electron/asar` si aplica, regenerando `pnpm-lock.yaml`
+  - [ ] Ajustar cualquier API deprecada o cambio de comportamiento en `electron/*.cjs` manteniendo las mitigaciones de EDR/GPU/sandbox y las ventanas flotantes de monitoreo
+  - [ ] Validar `pnpm run audit:deps` (`pnpm audit --audit-level=high`) en **0 vulnerabilidades** y documentar cualquier `moderate` residual inevitable en tooling
+
+- [ ] Task: Verificar gates de diseño, build, suite E2E completa y empaquetado dual Windows
+  - [ ] Ejecutar `pnpm run audit:contrast` y `pnpm exec vitest run src/test/designContract.test.ts` (confirmando ratchet `0/0/0/1` intacto)
+  - [ ] Ejecutar `pnpm run build` (`tsc` + `vite build`) sin errores
+  - [ ] Ejecutar las 12 suites E2E (`pnpm run test:e2e`) contra el nuevo Electron y resolver cualquier regresión de lanzamiento o timing
+  - [ ] Ejecutar `pnpm run release:check` de punta a punta y validar el empaquetado dual `electron-builder --win` (`nsis` + `portable`), `scripts/checksums.cjs` y `src/test/artifactSecrets.test.ts`
+
+- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+
+## Phase 4: Documentación, Verificación de Onboarding Limpio y Cierre
+
+- [ ] Task: Actualizar documentación y scripts auxiliares con el flujo `pnpm`
+  - [ ] Actualizar `README.md`, `DESIGN.md`, `scripts/measure-toast.mjs` y `conductor/tech-stack.md` con las versiones finales exactas y comandos `pnpm` (`corepack enable`, `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm run release:check`)
+
+- [ ] Task: Validar instalación reproducible desde cero (simulación de terminal nueva)
+  - [ ] Eliminar `node_modules` local y ejecutar `pnpm install --frozen-lockfile` validando instalación determinista sin prompts
+  - [ ] Ejecutar la verificación integral final: `pnpm test`, `pnpm run release:check` y `pnpm audit --audit-level=high`
+
+- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)

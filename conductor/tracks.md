@@ -139,6 +139,12 @@
 - [x] **Track: Corrección de Resolución de Terminales Linux / VNC y Lanzamiento Remoto**
   *Link: [./tracks/linux_vnc_resolution_and_remote_launch_fix_20261112/index.md](./tracks/linux_vnc_resolution_and_remote_launch_fix_20261112/index.md)*
 
+---
+
+- [ ] **Track: Migración a pnpm, Hardening de Dependencias y Saneamiento de Seguridad en Electron**
+  *Link: [./tracks/pnpm_migration_dependency_hardening_20261129/index.md](./tracks/pnpm_migration_dependency_hardening_20261129/index.md)*
+
+
 
 
 
