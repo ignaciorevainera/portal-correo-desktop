@@ -40,7 +40,7 @@
 
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) 07e4a26
 
-## Phase 3: Actualización de Electron, Validación E2E (Playwright) y Empaquetado Windows
+## Phase 3: Actualización de Electron, Validación E2E (Playwright) y Empaquetado Windows [checkpoint: d28fd82]
 
 - [x] Task: Validar línea base de compatibilidad de Electron y tests de proceso principal (TDD - Red/Baseline) d28fd82
   - [x] Revisar matriz de compatibilidad entre última versión estable de `electron`, `@playwright/test` (`_electron.launch`) y `electron-builder ^26.18.0`
@@ -57,7 +57,7 @@
   - [x] Ejecutar las 12 suites E2E (`pnpm run test:e2e`) contra el nuevo Electron y resolver cualquier regresión de lanzamiento o timing
   - [x] Ejecutar `pnpm run release:check` de punta a punta y validar el empaquetado dual `electron-builder --win` (`nsis` + `portable`), `scripts/checksums.cjs` y `src/test/artifactSecrets.test.ts`
 
-- [~] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) d28fd82
 
 ## Phase 4: Documentación, Verificación de Onboarding Limpio y Cierre
 
