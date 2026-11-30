@@ -6,21 +6,21 @@
   - [x] Documentar el cambio de gestor de paquetes de `npm` a `pnpm` v12.x (`packageManager`, lockfile estricto, `onlyBuiltDependencies`)
   - [x] Documentar las políticas de auditoría de dependencias (`audit:deps` en `release:check`) y la actualización planificada de Electron y Vitest
 
-- [ ] Task: Escribir y actualizar tests de contrato de toolchain y release (TDD - Red Phase)
-  - [ ] Actualizar `src/test/releaseGate.test.ts` y `src/test/internalReleasePackaging.test.ts` para validar comandos `pnpm run` y la presencia de `audit:deps` en `release:check`
-  - [ ] Crear `src/test/packageManagerConfig.test.ts` verificando `packageManager`, `engines`, `.nvmrc`, configuración de `pnpm` (`.npmrc` / `onlyBuiltDependencies`), `pnpm-lock.yaml`, ausencia de `package-lock.json` y resolución segura en `scripts/patch-esbuild.cjs`
-  - [ ] Crear `src/test/devElectronScript.test.ts` definiendo el comportamiento esperado del lanzador concurrente nativo para `electron:dev` (arranque de Vite + Electron y apagado limpio sin `concurrently` implícito)
-  - [ ] Ejecutar los tests nuevos/actualizados y confirmar que fallan antes de implementar
+- [x] Task: Escribir y actualizar tests de contrato de toolchain y release (TDD - Red Phase) 5b5efab
+  - [x] Actualizar `src/test/releaseGate.test.ts` y `src/test/internalReleasePackaging.test.ts` para validar comandos `pnpm run` y la presencia de `audit:deps` en `release:check`
+  - [x] Crear `src/test/packageManagerConfig.test.ts` verificando `packageManager`, `engines`, `.nvmrc`, configuración de `pnpm` (`.npmrc` / `allowBuilds`), `pnpm-lock.yaml`, ausencia de `package-lock.json` y resolución segura en `scripts/patch-esbuild.cjs`
+  - [x] Crear `src/test/devElectronScript.test.ts` definiendo el comportamiento esperado del lanzador concurrente nativo para `electron:dev` (arranque de Vite + Electron y apagado limpio sin `concurrently` implícito)
+  - [x] Ejecutar los tests nuevos/actualizados y confirmar que fallan antes de implementar
 
-- [ ] Task: Migrar el repositorio de `npm` a `pnpm` y hacer pasar los tests (TDD - Green Phase)
-  - [ ] Agregar `.nvmrc`, `packageManager` y `engines` en `package.json`, y configurar `.npmrc` / `pnpm-workspace.yaml` (layout compatible con `electron-builder` en Windows y lista explícita de `onlyBuiltDependencies`)
-  - [ ] Actualizar `scripts/patch-esbuild.cjs` para resolver `esbuild` mediante `require.resolve` (sin asumir ruta plana en `node_modules`) y verificar si el parche sigue siendo necesario
-  - [ ] Implementar `scripts/dev-electron.cjs` para reemplazar `concurrently` en `electron:dev`
-  - [ ] Actualizar los scripts de `package.json` (`release:check`, `release:build`, `audit:deps`, `electron:dev`) a `pnpm`
-  - [ ] Generar `pnpm-lock.yaml`, eliminar `package-lock.json` y validar `pnpm install --frozen-lockfile`
-  - [ ] Ejecutar `pnpm test` y confirmar todos los tests de contrato y unitarios en verde
+- [x] Task: Migrar el repositorio de `npm` a `pnpm` y hacer pasar los tests (TDD - Green Phase) 5b5efab
+  - [x] Agregar `.nvmrc`, `packageManager` y `engines` en `package.json`, y configurar `.npmrc` / `pnpm-workspace.yaml` (layout compatible con `electron-builder` en Windows y lista explícita de `allowBuilds`)
+  - [x] Actualizar `scripts/patch-esbuild.cjs` para resolver `esbuild` mediante `require.resolve` (sin asumir ruta plana en `node_modules`) y verificar si el parche sigue siendo necesario
+  - [x] Implementar `scripts/dev-electron.cjs` para reemplazar `concurrently` en `electron:dev`
+  - [x] Actualizar los scripts de `package.json` (`release:check`, `release:build`, `audit:deps`, `electron:dev`) a `pnpm`
+  - [x] Generar `pnpm-lock.yaml`, eliminar `package-lock.json` y validar `pnpm install --frozen-lockfile`
+  - [x] Ejecutar `pnpm test` y confirmar todos los tests de contrato y unitarios en verde
 
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [~] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 2: Saneamiento de Vitest 5, Dependencias de Producción y Transitivas
 
