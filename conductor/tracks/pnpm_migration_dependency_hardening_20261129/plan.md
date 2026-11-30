@@ -42,22 +42,22 @@
 
 ## Phase 3: Actualización de Electron, Validación E2E (Playwright) y Empaquetado Windows
 
-- [ ] Task: Validar línea base de compatibilidad de Electron y tests de proceso principal (TDD - Red/Baseline)
-  - [ ] Revisar matriz de compatibilidad entre última versión estable de `electron`, `@playwright/test` (`_electron.launch`) y `electron-builder ^26.18.0`
-  - [ ] Ejecutar tests del proceso principal (`compatMode.test.ts`, `mainProcessOptimizations.test.ts`, `monitorSecurity.test.ts`, `windowControls.test.ts`, `monitorMainWiring.test.ts`) como línea base
+- [x] Task: Validar línea base de compatibilidad de Electron y tests de proceso principal (TDD - Red/Baseline) d28fd82
+  - [x] Revisar matriz de compatibilidad entre última versión estable de `electron`, `@playwright/test` (`_electron.launch`) y `electron-builder ^26.18.0`
+  - [x] Ejecutar tests del proceso principal (`compatMode.test.ts`, `mainProcessOptimizations.test.ts`, `monitorSecurity.test.ts`, `windowControls.test.ts`, `monitorMainWiring.test.ts`) como línea base
 
-- [ ] Task: Actualizar Electron y eliminar vulnerabilidades restantes de runtime
-  - [ ] Actualizar `electron` (desde `^34.2.0`) y `@electron/asar` si aplica, regenerando `pnpm-lock.yaml`
-  - [ ] Ajustar cualquier API deprecada o cambio de comportamiento en `electron/*.cjs` manteniendo las mitigaciones de EDR/GPU/sandbox y las ventanas flotantes de monitoreo
-  - [ ] Validar `pnpm run audit:deps` (`pnpm audit --audit-level=high`) en **0 vulnerabilidades** y documentar cualquier `moderate` residual inevitable en tooling
+- [x] Task: Actualizar Electron y eliminar vulnerabilidades restantes de runtime d28fd82
+  - [x] Actualizar `electron` (desde `^34.2.0`) y `@electron/asar` si aplica, regenerando `pnpm-lock.yaml`
+  - [x] Ajustar cualquier API deprecada o cambio de comportamiento en `electron/*.cjs` manteniendo las mitigaciones de EDR/GPU/sandbox y las ventanas flotantes de monitoreo
+  - [x] Validar `pnpm run audit:deps` (`pnpm audit --audit-level=high`) en **0 vulnerabilidades** y documentar cualquier `moderate` residual inevitable en tooling
 
-- [ ] Task: Verificar gates de diseño, build, suite E2E completa y empaquetado dual Windows
-  - [ ] Ejecutar `pnpm run audit:contrast` y `pnpm exec vitest run src/test/designContract.test.ts` (confirmando ratchet `0/0/0/1` intacto)
-  - [ ] Ejecutar `pnpm run build` (`tsc` + `vite build`) sin errores
-  - [ ] Ejecutar las 12 suites E2E (`pnpm run test:e2e`) contra el nuevo Electron y resolver cualquier regresión de lanzamiento o timing
-  - [ ] Ejecutar `pnpm run release:check` de punta a punta y validar el empaquetado dual `electron-builder --win` (`nsis` + `portable`), `scripts/checksums.cjs` y `src/test/artifactSecrets.test.ts`
+- [x] Task: Verificar gates de diseño, build, suite E2E completa y empaquetado dual Windows d28fd82
+  - [x] Ejecutar `pnpm run audit:contrast` y `pnpm exec vitest run src/test/designContract.test.ts` (confirmando ratchet `0/0/0/1` intacto)
+  - [x] Ejecutar `pnpm run build` (`tsc` + `vite build`) sin errores
+  - [x] Ejecutar las 12 suites E2E (`pnpm run test:e2e`) contra el nuevo Electron y resolver cualquier regresión de lanzamiento o timing
+  - [x] Ejecutar `pnpm run release:check` de punta a punta y validar el empaquetado dual `electron-builder --win` (`nsis` + `portable`), `scripts/checksums.cjs` y `src/test/artifactSecrets.test.ts`
 
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [~] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 4: Documentación, Verificación de Onboarding Limpio y Cierre
 
