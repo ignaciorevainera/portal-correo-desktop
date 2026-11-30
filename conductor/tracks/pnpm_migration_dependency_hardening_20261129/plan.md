@@ -61,11 +61,11 @@
 
 ## Phase 4: Documentación, Verificación de Onboarding Limpio y Cierre
 
-- [ ] Task: Actualizar documentación y scripts auxiliares con el flujo `pnpm`
-  - [ ] Actualizar `README.md`, `DESIGN.md`, `scripts/measure-toast.mjs` y `conductor/tech-stack.md` con las versiones finales exactas y comandos `pnpm` (`corepack enable`, `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm run release:check`)
+- [x] Task: Actualizar documentación y scripts auxiliares con el flujo `pnpm` 46ab837
+  - [x] Actualizar `README.md`, `DESIGN.md`, `scripts/measure-toast.mjs` y `conductor/tech-stack.md` con las versiones finales exactas y comandos `pnpm` (`corepack enable`, `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm run release:check`)
 
-- [ ] Task: Validar instalación reproducible desde cero (simulación de terminal nueva)
-  - [ ] Eliminar `node_modules` local y ejecutar `pnpm install --frozen-lockfile` validando instalación determinista sin prompts
-  - [ ] Ejecutar la verificación integral final: `pnpm test`, `pnpm run release:check` y `pnpm audit --audit-level=high`
+- [x] Task: Validar instalación reproducible desde cero (simulación de terminal nueva) 46ab837
+  - [x] Eliminar `node_modules` local y ejecutar `pnpm install --frozen-lockfile` validando instalación determinista sin prompts
+  - [x] Ejecutar la verificación integral final: `pnpm test`, `pnpm run release:check` y `pnpm audit --audit-level=high`
 
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [~] Task: Phase Verification & Checkpoint (Refer to workflow.md)
