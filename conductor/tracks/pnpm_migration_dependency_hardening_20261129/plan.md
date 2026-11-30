@@ -24,21 +24,21 @@
 
 ## Phase 2: Saneamiento de Vitest 5, Dependencias de Producción y Transitivas
 
-- [ ] Task: Definir tests de contrato para overrides y auditoría de producción (TDD - Red Phase)
-  - [ ] Ampliar `src/test/packageManagerConfig.test.ts` para verificar que los overrides necesarios contra vulnerabilidades transitivas (`@azure/msal-node`, `glob`, `minimatch`) estén declarados o resueltos a versiones seguras
-  - [ ] Capturar estado previo con `pnpm audit` y confirmar falla del test de contrato antes del saneamiento
+- [x] Task: Definir tests de contrato para overrides y auditoría de producción (TDD - Red Phase) 07e4a26
+  - [x] Ampliar `src/test/packageManagerConfig.test.ts` para verificar que los overrides necesarios contra vulnerabilidades transitivas (`@azure/msal-node`, `glob`, `minimatch`) estén declarados o resueltos a versiones seguras
+  - [x] Capturar estado previo con `pnpm audit` y confirmar falla del test de contrato antes del saneamiento
 
-- [ ] Task: Actualizar Vitest (3 → 5) y dependencias de testing compatibles (TDD - Green Phase)
-  - [ ] Actualizar `vitest` a `^5.x` (y revisar compatibilidad con `vite`, `jsdom` y `@testing-library/react`) eliminando `tinypool` (critical) y `@vitest/mocker` (moderate)
-  - [ ] Ajustar `vite.config.ts` o `src/test/setup.ts` ante cualquier cambio de API de Vitest 5 sin reducir cobertura
-  - [ ] Ejecutar `pnpm test` y verificar 100% de la suite unitaria en verde
+- [x] Task: Actualizar Vitest (3 → 5) y dependencias de testing compatibles (TDD - Green Phase) 07e4a26
+  - [x] Actualizar `vitest` a `^5.x` (y revisar compatibilidad con `vite`, `jsdom` y `@testing-library/react`) eliminando `tinypool` (critical) y `@vitest/mocker` (moderate)
+  - [x] Ajustar `vite.config.ts` o `src/test/setup.ts` ante cualquier cambio de API de Vitest 5 sin reducir cobertura
+  - [x] Ejecutar `pnpm test` y verificar 100% de la suite unitaria en verde
 
-- [ ] Task: Corregir vulnerabilidades de producción (`@azure/msal-node`) y transitivas (`glob`, `minimatch`)
-  - [ ] Actualizar dependencias o configurar `pnpm.overrides` para corregir `@azure/msal-node` (high, vía `mssql` / `@azure/identity`) y transitivas `moderate` sin degradar `mssql` ni `electron-builder`
-  - [ ] Regenerar `pnpm-lock.yaml` y validar `pnpm audit --prod` en **0 vulnerabilidades**
-  - [ ] Ejecutar tests de `dbService`, `securityAudit` y `packageManagerConfig` confirmando todo en verde
+- [x] Task: Corregir vulnerabilidades de producción (`@azure/msal-node`) y transitivas (`glob`, `minimatch`) 07e4a26
+  - [x] Actualizar dependencias o configurar `pnpm.overrides` para corregir `@azure/msal-node` (high, vía `mssql` / `@azure/identity`) y transitivas `moderate` sin degradar `mssql` ni `electron-builder`
+  - [x] Regenerar `pnpm-lock.yaml` y validar `pnpm audit --prod` en **0 vulnerabilidades**
+  - [x] Ejecutar tests de `dbService`, `securityAudit` y `packageManagerConfig` confirmando todo en verde
 
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [~] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 3: Actualización de Electron, Validación E2E (Playwright) y Empaquetado Windows
 
