@@ -10,12 +10,15 @@ describe('Release Pipeline & Zero-Secrets Gate Test', () => {
 
     // Verify scripts
     expect(pkg.scripts).toBeDefined();
+    expect(pkg.scripts['audit:deps']).toBeDefined();
+    expect(pkg.scripts['audit:deps']).toContain('pnpm audit');
     expect(pkg.scripts['release:check']).toBeDefined();
     expect(pkg.scripts['release:check']).toContain('securityAudit.test.ts');
-    expect(pkg.scripts['release:check']).toContain('npm run build');
+    expect(pkg.scripts['release:check']).toContain('pnpm run audit:deps');
+    expect(pkg.scripts['release:check']).toContain('pnpm run build');
 
     expect(pkg.scripts['release:build']).toBeDefined();
-    expect(pkg.scripts['release:build']).toContain('npm run release:check');
+    expect(pkg.scripts['release:build']).toContain('pnpm run release:check');
     expect(pkg.scripts['release:build']).toContain('electron-builder');
 
     // Verify electron-builder build config

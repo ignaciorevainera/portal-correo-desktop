@@ -2,6 +2,11 @@
   "name": "portal-correo-desktop",
   "version": "1.4.0",
   "description": "Portal Correo Desktop - Monitoreo e Inventario de Estaciones de Trabajo",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22.12.0",
+    "pnpm": ">=12.0.0"
+  },
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite",
@@ -9,12 +14,12 @@
     "postinstall": "node scripts/patch-esbuild.cjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "electron:dev": "concurrently -k \"vite\" \"electron .\"",
+    "electron:dev": "node scripts/dev-electron.cjs",
     "electron:compat": "electron . --no-sandbox",
-    "release:check": "npm run audit:deps && vitest run src/test/securityAudit.test.ts && npm run audit:contrast && npm run build && npm run test:e2e",
-    "release:build": "npm run release:check && node scripts/prepare-bootstrap.cjs && node scripts/clean-release.cjs && electron-builder --win && node scripts/checksums.cjs",
+    "audit:deps": "pnpm audit --audit-level=high",
+    "release:check": "vitest run src/test/securityAudit.test.ts && pnpm run audit:deps && pnpm run audit:contrast && pnpm run build && pnpm run test:e2e",
+    "release:build": "pnpm run release:check && node scripts/prepare-bootstrap.cjs && node scripts/clean-release.cjs && electron-builder --win && node scripts/checksums.cjs",
     "release:checksums": "node scripts/checksums.cjs",
-    "audit:deps": "npm audit --audit-level=high",
     "audit:contrast": "node scripts/check-contrast.mjs",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",

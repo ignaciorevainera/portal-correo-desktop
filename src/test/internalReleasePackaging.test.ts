@@ -12,7 +12,7 @@ describe('Empaquetado sin configuración embebida', () => {
 
   it('el script público de release sigue protegido por el gate de verificación', () => {
     expect(pkg.scripts['release:build']).toBeDefined();
-    expect(pkg.scripts['release:build']).toContain('npm run release:check');
+    expect(pkg.scripts['release:build']).toContain('pnpm run release:check');
     expect(pkg.scripts['release:build']).toContain('electron-builder');
   });
 

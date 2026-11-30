@@ -4,7 +4,7 @@
 - **Desktop Runtime:** Electron (Proceso Main y Renderer desacoplados con IPC seguro y `contextIsolation: true`; migración planificada a línea estable `45.x`).
   - Ventana sin marco nativo de Windows (`frame: false`), dimensiones compactas `1020x680` (min `860x560`) y captura de mensaje `WM_INITMENU` (`0x0116`).
   - Canales IPC para control de ventana (`minimizeWindow`, `maximizeWindow`, `closeWindow`) y apertura segura de enlaces corporativos (`shell.openExternal`).
-- **Runtime Environment & Package Manager:** Node.js >= 22.12 (LTS v24.x / v26.x, fijado en `.nvmrc` y `engines`) / `pnpm` v12.x (`packageManager`, `pnpm-lock.yaml` con `--frozen-lockfile`, `node-linker=hoisted` y `onlyBuiltDependencies` para restringir lifecycle scripts).
+- **Runtime Environment & Package Manager:** Node.js >= 22.12 (LTS v24.x / v26.x, fijado en `.nvmrc` y `engines`) / `pnpm` v12.x (`packageManager`, `pnpm-lock.yaml` con `--frozen-lockfile`, `node-linker=hoisted` en `.npmrc` y `allowBuilds` en `pnpm-workspace.yaml` para restringir lifecycle scripts).
 - **Language:** JavaScript (ESNext) / TypeScript para tipado estricto de contratos IPC y modelos de datos.
 
 ## 2. Frontend Layer (Renderer)
