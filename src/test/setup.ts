@@ -1,4 +1,4 @@
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 // jsdom no implementa ResizeObserver y el posicionamiento de Radix (popovers,
 // menús) lo requiere apenas se monta un contenido abierto.

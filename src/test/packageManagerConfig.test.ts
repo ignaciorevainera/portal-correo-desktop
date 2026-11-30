@@ -53,4 +53,18 @@ describe('pnpm Toolchain & Hardening Contract', () => {
     expect(patchSource).toContain('require.resolve');
     expect(patchSource).not.toMatch(/join\(__dirname,\s*'\.\.',\s*'node_modules',\s*'esbuild'/);
   });
+
+  it('declara overrides de seguridad en pnpm-workspace.yaml y usa Vitest 5.x + mssql >= 12.8.3', () => {
+    const wsContent = fs.readFileSync(path.join(root, 'pnpm-workspace.yaml'), 'utf8');
+    expect(wsContent).toMatch(/^overrides:/m);
+    expect(wsContent).toMatch(/@azure\/msal-node/);
+    expect(wsContent).toMatch(/minimatch/);
+
+    expect(pkg.devDependencies.vitest).toMatch(/^\^?5\./);
+    expect(pkg.dependencies.mssql).toMatch(/^\^?12\.8\./);
+
+    const lockContent = fs.readFileSync(path.join(root, 'pnpm-lock.yaml'), 'utf8');
+    expect(lockContent).not.toMatch(/@azure\/msal-node@[0-6]\.|@azure\/msal-node@7\.0\.[0-2]/);
+    expect(lockContent).not.toMatch(/vitest@[0-3]\./);
+  });
 });
