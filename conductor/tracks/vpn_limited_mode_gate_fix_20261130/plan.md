@@ -18,12 +18,12 @@
   - [x] Implementar la sonda paralela acotada (`<= 2000 ms`, TCP `443`/`80`/`3389`/`135` o fallback ICMP) y estado `STATUS.LIMITED` (`VPN_LIMITED`) en `electron/securityGate.cjs`.
   - [x] Verificar tests en verde y cobertura >80%.
 
-- [~] Task: Integrar Modo VPN limitado en IPC handlers de `electron/main.cjs` y `electron/testHarness.cjs`
-  - [ ] Escribir tests unitarios fallidos validando que en estado `LIMITED`: `pcd:search-terminal` omite SQL y usa red viva con dominio derivado; `pcd:subnet-scan-start` omite SQL y NetBIOS; `pcd:launch-vnc`, `pcd:launch-remote-smart` (rama VNC), `pcd:monitor-connect-remote` (rama VNC) y `pcd:cmd-start` (`nbtstat`, `netuser`) responden error controlado con motivo VPN.
-  - [ ] Actualizar `electron/main.cjs` y `electron/testHarness.cjs` (soporte de modo mock `LIMITED` para Playwright E2E).
-  - [ ] Confirmar todos los tests unitarios de proceso principal en verde.
+- [x] Task: Integrar Modo VPN limitado en IPC handlers de `electron/main.cjs` y `electron/testHarness.cjs` (4918450)
+  - [x] Escribir tests unitarios fallidos validando que en estado `LIMITED`: `pcd:search-terminal` omite SQL y usa red viva con dominio derivado; `pcd:subnet-scan-start` omite SQL y NetBIOS; `pcd:launch-vnc`, `pcd:launch-remote-smart` (rama VNC), `pcd:monitor-connect-remote` (rama VNC) y `pcd:cmd-start` (`nbtstat`, `netuser`) responden error controlado con motivo VPN.
+  - [x] Actualizar `electron/main.cjs` y `electron/testHarness.cjs` (soporte de modo mock `LIMITED` para Playwright E2E).
+  - [x] Confirmar todos los tests unitarios de proceso principal en verde.
 
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [~] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 2: Arranque `CHECKING`, Banner VPN Limitado y Degradación Explícita en UI (Renderer)
 
