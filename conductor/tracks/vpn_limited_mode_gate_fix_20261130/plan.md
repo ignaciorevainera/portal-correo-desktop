@@ -54,7 +54,7 @@
   - [x] Documentar el comportamiento de `Modo VPN limitado`, tiempos de detección y tabla de funcionalidades disponibles/limitadas en `docs/runbook-configuracion-inicial.md` (solo con placeholders `<EQUIPO>` y `<DOMINIO>`).
   - [x] Verificar `src/test/securityAudit.test.ts` y `src/test/artifactSecrets.test.ts`.
 
-- [~] Task: Ejecutar validación integral de Quality & Security Gates
-  - [ ] Ejecutar `pnpm test` y `pnpm run release:check` verificando cero fallas de lint, tipos, contraste, auditoría de secretos, build y E2E.
+- [x] Task: Ejecutar validación integral de Quality & Security Gates (61abac3)
+  - [x] Ejecutar `pnpm test` y `pnpm run release:check` verificando cero fallas de lint, tipos, contraste, auditoría de secretos, build y E2E.
 
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [~] Task: Phase Verification & Checkpoint (Refer to workflow.md)
