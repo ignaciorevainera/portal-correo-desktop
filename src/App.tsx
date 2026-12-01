@@ -118,12 +118,26 @@ export default function App(): React.JSX.Element {
   const [isProbingRemote, setIsProbingRemote] = useState<boolean>(false);
   const [isSubnetDrawerOpen, setIsSubnetDrawerOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [gate, setGate] = useState<GateStatus>({
-    status: "READY",
-    code: "AUTHORIZED",
-    message: "",
-    source: "dev",
-    configPath: "",
+  const [gate, setGate] = useState<GateStatus>(() => {
+    const hasElectronBridge =
+      typeof window !== "undefined" &&
+      Boolean((window as any).electronAPI?.getSecurityStatus);
+    if (!hasElectronBridge) {
+      return {
+        status: "READY",
+        code: "AUTHORIZED",
+        message: "",
+        source: "dev",
+        configPath: "",
+      };
+    }
+    return {
+      status: "CHECKING",
+      code: "AUTHORIZED",
+      message: "Verificando acceso corporativo...",
+      source: "none",
+      configPath: "",
+    };
   });
   const [isRetryingGate, setIsRetryingGate] = useState(false);
 
@@ -721,8 +735,26 @@ export default function App(): React.JSX.Element {
   };
 
   const isAccountView = !terminal && Boolean(accountQuery);
+  const isVpnLimited = gate.status === "LIMITED";
 
-  if (gate.status !== "READY") {
+  if (gate.status === "CHECKING") {
+    return (
+      <ThemeProvider>
+        <div
+          data-testid="gate-checking-state"
+          className="flex min-h-screen w-full flex-col items-center justify-center gap-3 bg-background p-6 text-center text-foreground"
+        >
+          <Spinner aria-hidden="true" className="size-7 text-link" />
+          <p className="text-sm font-medium text-foreground">
+            Verificando acceso a la red corporativa...
+          </p>
+        </div>
+        <Toaster />
+      </ThemeProvider>
+    );
+  }
+
+  if (gate.status !== "READY" && gate.status !== "LIMITED") {
     return (
       <ThemeProvider>
         <BlockedScreen gate={gate} onRetry={handleRetryGate} isRetrying={isRetryingGate} />

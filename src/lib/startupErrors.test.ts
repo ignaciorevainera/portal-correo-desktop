@@ -8,6 +8,7 @@ import type { GateStatusCode } from "../services/electronClient";
 
 const CODES: GateStatusCode[] = [
   "AUTHORIZED",
+  "VPN_LIMITED",
   "NO_LAN_DNS",
   "NO_LAN_ROUTE",
   "NO_LAN_TIMEOUT",
@@ -23,7 +24,7 @@ describe("startupErrors", () => {
       const content = getStartupErrorContent({ code });
 
       expect(content.title.length).toBeGreaterThan(0);
-      if (code !== "AUTHORIZED") {
+      if (code !== "AUTHORIZED" && code !== "VPN_LIMITED") {
         expect(content.description.length).toBeGreaterThan(0);
         expect(content.steps.length).toBeGreaterThanOrEqual(2);
       }
@@ -39,9 +40,9 @@ describe("startupErrors", () => {
   });
 
   it("no repite títulos entre errores visibles", () => {
-    const titles = CODES.filter((code) => code !== "AUTHORIZED").map(
-      (code) => getStartupErrorContent({ code }).title,
-    );
+    const titles = CODES.filter(
+      (code) => code !== "AUTHORIZED" && code !== "VPN_LIMITED",
+    ).map((code) => getStartupErrorContent({ code }).title);
 
     expect(new Set(titles).size).toBe(titles.length);
   });
@@ -60,8 +61,11 @@ describe("startupErrors", () => {
     }
   });
 
-  it("trata AUTHORIZED como estado no renderizable", () => {
+  it("trata AUTHORIZED y VPN_LIMITED como estados no renderizables en BlockedScreen", () => {
     expect(getStartupErrorContent({ code: "AUTHORIZED" })).toBe(
+      STARTUP_ERRORS.UNKNOWN,
+    );
+    expect(getStartupErrorContent({ code: "VPN_LIMITED" })).toBe(
       STARTUP_ERRORS.UNKNOWN,
     );
   });

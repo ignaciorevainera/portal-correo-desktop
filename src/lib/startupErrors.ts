@@ -6,7 +6,7 @@ export interface StartupErrorContent {
   steps: string[];
 }
 
-type VisibleCode = Exclude<GateStatusCode, "AUTHORIZED">;
+type VisibleCode = Exclude<GateStatusCode, "AUTHORIZED" | "VPN_LIMITED">;
 
 const UNKNOWN_CONTENT: StartupErrorContent = {
   title: "No pudimos verificar el acceso",
@@ -93,7 +93,7 @@ export function getStartupErrorContent(code: {
   code?: GateStatusCode | string;
 }): StartupErrorContent {
   const key = String(code.code || "UNKNOWN");
-  if (!Object.hasOwn(STARTUP_ERRORS, key) || key === "AUTHORIZED") {
+  if (!Object.hasOwn(STARTUP_ERRORS, key) || key === "AUTHORIZED" || key === "VPN_LIMITED") {
     return UNKNOWN_CONTENT;
   }
   return STARTUP_ERRORS[key as keyof typeof STARTUP_ERRORS];

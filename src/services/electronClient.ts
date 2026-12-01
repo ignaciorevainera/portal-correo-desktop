@@ -6,6 +6,7 @@ export type { MonitorRemoteResult };
 
 export type GateStatusCode =
   | 'AUTHORIZED'
+  | 'VPN_LIMITED'
   | 'NO_LAN_DNS'
   | 'NO_LAN_ROUTE'
   | 'NO_LAN_TIMEOUT'
@@ -15,7 +16,7 @@ export type GateStatusCode =
   | 'UNKNOWN';
 
 export interface GateStatus {
-  status: 'READY' | 'BLOCKED' | 'NO_CONFIG';
+  status: 'CHECKING' | 'READY' | 'LIMITED' | 'BLOCKED' | 'NO_CONFIG';
   code: GateStatusCode;
   message: string;
   source: 'unc' | 'http' | 'dev' | 'none';

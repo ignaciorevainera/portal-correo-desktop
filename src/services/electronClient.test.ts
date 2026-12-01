@@ -64,6 +64,23 @@ describe('electronClient (Unified bridge with security gate & browser mock fallb
     expect(mockElectronAPI.retrySecurity).toHaveBeenCalledTimes(1);
   });
 
+  it('delega el gate LIMITED a window.electronAPI en Electron', async () => {
+    const mockElectronAPI = {
+      getSecurityStatus: vi.fn().mockResolvedValue({
+        status: 'LIMITED',
+        code: 'VPN_LIMITED',
+        message: 'Modo VPN limitado',
+        source: 'unc',
+        configPath: '\\\\host\\share\\portal-correo-desktop.config.json',
+      }),
+    };
+    (global as any).window.electronAPI = mockElectronAPI;
+
+    const gate = await checkSecurityGateStatus();
+    expect(gate.status).toBe('LIMITED');
+    expect(gate.code).toBe('VPN_LIMITED');
+  });
+
   it('handles errors gracefully in launchSmartRemoteClient', async () => {
     (global as any).window.electronAPI = {
       launchRemoteSmart: vi.fn().mockRejectedValue(new Error('Process launch error')),
