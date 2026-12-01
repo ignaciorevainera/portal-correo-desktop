@@ -22,9 +22,10 @@ const { generateSubnetRange, scanSubnetBatch } = require('./subnetScanner.cjs');
 const hostnameResolver = require('./hostnameResolver.cjs');
 const { checkForUpdates, downloadUpdateFile } = require('./updaterService.cjs');
 const { createLogger } = require('./logger.cjs');
-const { loadBootstrap, DEFAULTS: BOOTSTRAP_DEFAULTS } = require('./bootstrap.cjs');
+const { loadBootstrap, parseUncTarget, DEFAULTS: BOOTSTRAP_DEFAULTS } = require('./bootstrap.cjs');
 const { createConfigProvider, ConfigError } = require('./configProvider.cjs');
 const { evaluateGate, describeEnvironment } = require('./securityGate.cjs');
+const vpnGatePolicy = require('./vpnGatePolicy.cjs');
 const { migrateLegacyConfig } = require('./migration.cjs');
 const { RELAUNCH_FLAG, isCompatEnabled, shouldRetryWithoutSandbox, buildRelaunchArgs } = require('./compatMode.cjs');
 const { loadUiPreferences, saveUiPreferences, scaleToZoomFactor } = require('./uiPreferences.cjs');
@@ -161,6 +162,10 @@ function initializeBootstrap() {
     defaults: packagedDefaults ? { ...BOOTSTRAP_DEFAULTS, ...packagedDefaults } : undefined,
   });
   bootstrapPath = bootstrapConfig._path || '';
+  const parsedUnc = parseUncTarget(bootstrapConfig.uncConfigPath);
+  if (parsedUnc.domain) {
+    dnsResolver.setFallbackCorporateDomain(parsedUnc.domain);
+  }
   logger.info('Bootstrap cargado', {
     found: bootstrapConfig._found,
     path: bootstrapPath,
@@ -175,7 +180,7 @@ async function runGate(options = {}) {
   const currentRun = (async () => {
     if (testHarness.isMockMode) {
       gateState = testHarness.getMockGateState();
-      logger.info('Gate en modo E2E mock autorizado automáticamente');
+      logger.info('Gate en modo E2E mock autorizado automáticamente', { status: gateState.status });
       return gateState;
     }
     try {
@@ -563,6 +568,17 @@ ipcMain.handle('pcd:status', async () => {
 
 ipcMain.handle('pcd:search-terminal', async (_event, query) => {
   if (testHarness.isMockMode) {
+    if (vpnGatePolicy.isGateLimited(gateState)) {
+      const clean = String(query || '').trim();
+      if (clean) {
+        const isIp = dnsResolver.isIpAddress(clean);
+        return {
+          source: 'network',
+          data: dnsResolver.createLiveNetworkTerminal(isIp ? clean : clean.toUpperCase(), isIp ? clean : '192.0.2.101'),
+        };
+      }
+      return { source: 'mock', data: null };
+    }
     const mockRaw = testHarness.getMockTerminal(query);
     if (mockRaw) {
       const data = {
@@ -594,66 +610,19 @@ ipcMain.handle('pcd:search-terminal', async (_event, query) => {
     await runGate();
   }
 
-  const cleanQuery = typeof query === 'string' ? query.trim() : '';
-  const earlyDnsPromise =
-    cleanQuery && !dnsResolver.isIpAddress(cleanQuery)
-      ? dnsResolver.resolveNetworkTarget(cleanQuery, undefined, undefined, 1000).catch(() => null)
-      : null;
-
-  try {
-    const raw = await dbService.getTerminalInfo(query);
-    if (raw) {
-      let ip = raw.ip || '';
-      const dnsTarget = raw.pc || cleanQuery;
-
-      try {
-        const netTarget =
-          earlyDnsPromise && dnsTarget.toLowerCase() === cleanQuery.toLowerCase()
-            ? await earlyDnsPromise
-            : await dnsResolver.resolveNetworkTarget(dnsTarget, undefined, undefined, ip ? 1000 : 2500);
-        if (netTarget && netTarget.ip) {
-          ip = netTarget.ip;
-        }
-      } catch {}
-
-      const data = {
-        pc: raw.pc || '',
-        ip: ip,
-        mac: raw.Macadrress || raw.mac || '',
-        os: raw.Sist_operativo || raw.os || '',
-        servicePack: raw.ServPack || raw.servicePack || '',
-        cpuModel: raw.ModeloYprocesador || raw.cpuModel || '',
-        ram: raw.ram || '',
-        antivirusVersion: raw.version_AV || raw.antivirusVersion || '',
-        ieVersion: raw.IE || raw.ieVersion || '',
-        userNt: raw.userNt || '',
-        architecture: raw.Arquitectura || raw.architecture || '',
-        surveyDate: raw.Fecha_Relevada || raw.surveyDate || '',
-        uptimeText: raw.uptimeText || 'Sin registro en vivo',
-        location: raw.location || '',
-        costCenter: raw.costCenter || '',
-        alerts: raw.alerts || [],
-        resetHistory: raw.resetHistory || [],
-      };
-      return { source: 'sql', data };
-    }
-  } catch (err) {
-    console.warn('SQL lookup failed, checking network:', err.message);
-  }
-
-  // Fallback: Try resolving directly on the live corporate network via DNS / IP
-  try {
-    const netTarget = (earlyDnsPromise && (await earlyDnsPromise)) || (await dnsResolver.resolveNetworkTarget(query));
-    if (netTarget && netTarget.ip) {
-      const data = dnsResolver.createLiveNetworkTerminal(netTarget.hostname, netTarget.ip);
-      return { source: 'network', data };
-    }
-  } catch {}
-
-  return { source: 'mock', data: null };
+  return await vpnGatePolicy.searchTerminalWithGate({
+    query,
+    gateState,
+    dbService,
+    dnsResolver,
+  });
 });
 
 ipcMain.handle('pcd:launch-vnc', async (_event, target) => {
+  const vncGuard = vpnGatePolicy.guardVncInLimitedMode(gateState);
+  if (!vncGuard.allowed) {
+    return vncGuard.result;
+  }
   const vncPassword = await resolveVncSecret();
   return await systemTools.launchVncSmart(target, { vncPassword });
 });
@@ -667,6 +636,30 @@ ipcMain.handle('pcd:probe-remote', async (_event, target) => {
 });
 
 ipcMain.handle('pcd:launch-remote-smart', async (_event, target, options = {}) => {
+  if (vpnGatePolicy.isGateLimited(gateState)) {
+    const probe = await systemTools.probeRemotePorts(target, 1500);
+    const isLinux = Boolean(
+      options.isLinux ||
+      (options.os && /linux/i.test(options.os))
+    );
+    if (!isLinux && probe.msraAvailable) {
+      const msraRes = systemTools.launchMsra(target);
+      return {
+        ...msraRes,
+        methodUsed: 'msra',
+        probe,
+        message: `Modo VPN limitado: se inició Asistencia Remota (MSRA) hacia ${target}`,
+      };
+    }
+    return {
+      success: false,
+      methodUsed: 'none',
+      vncClosed: true,
+      msraAvailable: isLinux ? false : probe.msraAvailable,
+      probe,
+      message: vpnGatePolicy.VPN_RESTRICTED_MESSAGES.vnc,
+    };
+  }
   const vncPassword = await resolveVncSecret();
   return await systemTools.launchRemoteSmart(target, { ...options, vncPassword, timeoutMs: 1500 });
 });
@@ -710,6 +703,13 @@ ipcMain.on('pcd:cmd-start', async (event, payload) => {
       event.sender.send('pcd:cmd-end', code);
     }
   };
+
+  const cmdGuard = vpnGatePolicy.guardDiagnosticCommandInLimitedMode(command, gateState);
+  if (!cmdGuard.allowed) {
+    onData(`${cmdGuard.message}\n`);
+    onDone(1);
+    return;
+  }
 
   if (command === 'nbtstat') {
     activeDiagnosticProcess = systemTools.executeNbtstat(target, onData, onDone);
@@ -777,6 +777,22 @@ ipcMain.handle('pcd:monitor-connect-remote', async (event) => {
       methodUsed: 'none',
       message: 'Monitor no disponible.',
     };
+  }
+  if (vpnGatePolicy.isGateLimited(gateState)) {
+    const target = monitorManager ? monitorManager.getTarget(event.sender) : null;
+    if (!target) {
+      return { success: false, methodUsed: 'none', message: 'Monitor sin objetivo activo.' };
+    }
+    const probe = await systemTools.probeRemotePorts(target, 1500);
+    if (probe.msraAvailable) {
+      const msraRes = systemTools.launchMsra(target);
+      return {
+        ...msraRes,
+        methodUsed: 'msra',
+        message: `Modo VPN limitado: Asistencia Remota (MSRA) iniciada hacia ${target}`,
+      };
+    }
+    return vpnGatePolicy.guardVncInLimitedMode(gateState).result;
   }
   return monitorRemote.connect(event.sender);
 });
@@ -851,25 +867,29 @@ ipcMain.on('pcd:subnet-scan-start', async (event, payload) => {
       concurrency: 16,
       signal,
       dnsResolver: (ip) =>
-        hostnameResolver.resolveHostname(ip, [
-          async (target) => {
-            try {
-              return await dbService.resolvePcFromIp(target);
-            } catch {
-              return null;
-            }
-          },
-          async (target) => {
-            try {
-              const rev = await dnsResolver.resolveNetworkTarget(target);
-              return rev && rev.hostname !== target ? rev.hostname : null;
-            } catch {
-              return null;
-            }
-          },
-          (target) => hostnameResolver.resolveViaNetbios(target, { timeoutMs: 900 }),
-          (target) => hostnameResolver.resolveViaPingA(target, { timeoutMs: 900 }),
-        ]),
+        hostnameResolver.resolveHostname(
+          ip,
+          vpnGatePolicy.buildSubnetResolversForGate({
+            gateState,
+            resolvePcFromIp: async (target) => {
+              try {
+                return await dbService.resolvePcFromIp(target);
+              } catch {
+                return null;
+              }
+            },
+            resolveViaDns: async (target) => {
+              try {
+                const rev = await dnsResolver.resolveNetworkTarget(target);
+                return rev && rev.hostname !== target ? rev.hostname : null;
+              } catch {
+                return null;
+              }
+            },
+            resolveViaNetbios: (target) => hostnameResolver.resolveViaNetbios(target, { timeoutMs: 900 }),
+            resolveViaPingA: (target) => hostnameResolver.resolveViaPingA(target, { timeoutMs: 900 }),
+          })
+        ),
       onHostFound: (host) => {
         if (!event.sender.isDestroyed()) {
           event.sender.send('pcd:subnet-host-found', host);

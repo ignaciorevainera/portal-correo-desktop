@@ -7,6 +7,8 @@ const isMockMode =
   String(process.env.PCD_E2E_MODE || '').toLowerCase() === 'mock' ||
   process.argv.includes('--e2e-mock');
 
+const mockGateMode = String(process.env.PCD_E2E_GATE_STATE || '').trim().toUpperCase();
+
 const MOCK_TERMINAL_DATA = {
   pc: 'PC-DEMO-001',
   ip: '192.0.2.101',
@@ -42,6 +44,20 @@ const MOCK_TERMINAL_DATA = {
 };
 
 function getMockGateState() {
+  if (mockGateMode === 'LIMITED') {
+    return {
+      status: 'LIMITED',
+      code: 'VPN_LIMITED',
+      message: 'Test Harness: Modo VPN limitado simulado',
+      source: 'e2e-harness',
+      configPath: 'memory://e2e-mock',
+      environment: {
+        detectedDomain: 'WORKGROUP',
+        isDomainJoined: false,
+        note: 'Modo E2E mock VPN limitado activo',
+      },
+    };
+  }
   return {
     status: 'READY',
     code: 'AUTHORIZED',
