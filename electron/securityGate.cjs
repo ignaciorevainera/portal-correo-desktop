@@ -1,14 +1,20 @@
+const dns = require('dns');
+const net = require('net');
+const { execFile } = require('child_process');
 const configManager = require('./configManager.cjs');
 const { ConfigError } = require('./configProvider.cjs');
+const { parseUncTarget } = require('./bootstrap.cjs');
 
 const STATUS = {
   READY: 'READY',
+  LIMITED: 'LIMITED',
   BLOCKED: 'BLOCKED',
   NO_CONFIG: 'NO_CONFIG',
 };
 
 const MESSAGES = {
   AUTHORIZED: 'Red corporativa y configuración verificadas',
+  VPN_LIMITED: 'Red corporativa alcanzada por VPN sin acceso al share SMB (modo diagnóstico limitado).',
   NO_LAN_DNS:
     'No se pudo resolver el servidor de configuración. Verificá que estés conectado a la red corporativa.',
   NO_LAN_ROUTE:
@@ -22,6 +28,9 @@ const MESSAGES = {
 
 const NETWORK_CODES = new Set(['NO_LAN_DNS', 'NO_LAN_ROUTE', 'NO_LAN_TIMEOUT', 'UNKNOWN']);
 const CONFIG_CODES = new Set(['NO_CONFIG', 'BAD_CONFIG']);
+const VPN_FALLBACK_CODES = new Set(['NO_LAN_ROUTE', 'NO_LAN_TIMEOUT']);
+const REACHABILITY_PORTS = [443, 80, 3389, 135];
+const REACHABILITY_TIMEOUT_MS = 2000;
 
 function describeEnvironment(env = process.env) {
   const dnsDomain = String(env.USERDNSDOMAIN || '').trim();
@@ -79,8 +88,95 @@ function safeLog(logger, level, message, meta) {
   }
 }
 
+function probeTcpOnce(address, port, timeoutMs = REACHABILITY_TIMEOUT_MS) {
+  return new Promise((resolve) => {
+    const socket = new net.Socket();
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      socket.destroy();
+      resolve(ok);
+    };
+    const timer = setTimeout(() => finish(false), timeoutMs);
+    socket.once('connect', () => {
+      clearTimeout(timer);
+      finish(true);
+    });
+    socket.once('error', () => {
+      clearTimeout(timer);
+      finish(false);
+    });
+    try {
+      socket.connect(port, address);
+    } catch {
+      clearTimeout(timer);
+      finish(false);
+    }
+  });
+}
+
+function probeIcmpOnce(address, timeoutMs = REACHABILITY_TIMEOUT_MS) {
+  return new Promise((resolve) => {
+    try {
+      execFile(
+        'ping',
+        ['-n', '1', '-w', String(timeoutMs), address],
+        { timeout: timeoutMs + 400, windowsHide: true },
+        (err) => resolve(!err)
+      );
+    } catch {
+      resolve(false);
+    }
+  });
+}
+
+async function defaultProbeCorporateReachability(uncTarget, timeoutMs = REACHABILITY_TIMEOUT_MS) {
+  const { host } = parseUncTarget(uncTarget);
+  if (!host) {
+    return { reachable: false, dnsResolved: false, reason: 'NO_LAN_ROUTE' };
+  }
+
+  let address = host;
+  if (!/^(?:\d{1,3}\.){3}\d{1,3}$/.test(host)) {
+    address = await new Promise((resolve) => {
+      const timer = setTimeout(() => resolve(null), timeoutMs);
+      dns.lookup(host, { family: 4 }, (err, addr) => {
+        clearTimeout(timer);
+        resolve(!err && addr ? addr : null);
+      });
+    });
+    if (!address) {
+      return { reachable: false, dnsResolved: false, reason: 'NO_LAN_DNS' };
+    }
+  }
+
+  const tcpReachable = await Promise.any(
+    REACHABILITY_PORTS.map((port) =>
+      probeTcpOnce(address, port, timeoutMs).then((ok) => (ok ? `tcp:${port}` : Promise.reject(new Error('closed'))))
+    )
+  ).catch(() => null);
+
+  if (tcpReachable) {
+    return { reachable: true, dnsResolved: true, method: tcpReachable };
+  }
+
+  const icmpOk = await probeIcmpOnce(address, timeoutMs);
+  if (icmpOk) {
+    return { reachable: true, dnsResolved: true, method: 'icmp' };
+  }
+
+  return { reachable: false, dnsResolved: true, reason: 'NO_LAN_ROUTE' };
+}
+
 async function evaluateGate(options = {}) {
-  const { provider, store = configManager, logger = null, env = process.env } = options;
+  const {
+    provider,
+    store = configManager,
+    logger = null,
+    env = process.env,
+    probeCorporateReachability = defaultProbeCorporateReachability,
+  } = options;
 
   store.resetConfig();
 
@@ -120,7 +216,35 @@ async function evaluateGate(options = {}) {
   } catch (err) {
     store.resetConfig();
 
-    const code = err instanceof ConfigError ? err.code : 'UNKNOWN';
+    let code = err instanceof ConfigError ? err.code : 'UNKNOWN';
+
+    if (VPN_FALLBACK_CODES.has(code) && typeof probeCorporateReachability === 'function') {
+      try {
+        const probe = await probeCorporateReachability(described.target);
+        if (probe && probe.reachable && probe.dnsResolved) {
+          safeLog(logger, 'warn', 'Gate en modo VPN limitado', {
+            source: described.source,
+            method: probe.method || 'unknown',
+          });
+          return {
+            status: STATUS.LIMITED,
+            code: 'VPN_LIMITED',
+            message: MESSAGES.VPN_LIMITED,
+            source: described.source,
+            configPath: described.target,
+            environment: describeEnvironment(env),
+          };
+        }
+        if (probe && probe.dnsResolved === false) {
+          code = 'NO_LAN_DNS';
+        } else if (probe && probe.reason) {
+          code = probe.reason;
+        }
+      } catch {
+        // Un fallo de la sonda mantiene el código de bloqueo original.
+      }
+    }
+
     const status = CONFIG_CODES.has(code)
       ? STATUS.NO_CONFIG
       : NETWORK_CODES.has(code)
@@ -140,4 +264,4 @@ async function evaluateGate(options = {}) {
   }
 }
 
-module.exports = { STATUS, MESSAGES, describeEnvironment, evaluateGate };
+module.exports = { STATUS, MESSAGES, describeEnvironment, defaultProbeCorporateReachability, evaluateGate };

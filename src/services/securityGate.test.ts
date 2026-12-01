@@ -87,7 +87,14 @@ describe('securityGate (máquina de estados sobre el ConfigProvider)', () => {
     process.env.USERDNSDOMAIN = 'dominio.interno';
 
     try {
-      const result = await securityGate.evaluateGate({ provider: providerQueFalla('NO_LAN_ROUTE') });
+      const result = await securityGate.evaluateGate({
+        provider: providerQueFalla('NO_LAN_ROUTE'),
+        probeCorporateReachability: async () => ({
+          reachable: false,
+          dnsResolved: true,
+          reason: 'NO_LAN_ROUTE',
+        }),
+      });
       expect(result.status).toBe('BLOCKED');
       expect(result.code).toBe('NO_LAN_ROUTE');
     } finally {
@@ -189,5 +196,81 @@ describe('securityGate (máquina de estados sobre el ConfigProvider)', () => {
     expect(result.status).toBe('BLOCKED');
     expect(result.code).toBe('UNKNOWN');
     expect(configManager.getConfig().dbServer).toBe('');
+  });
+
+  it('activa LIMITED (VPN_LIMITED) cuando SMB falla por ruta/timeout pero la sonda confirma DNS y conectividad real', async () => {
+    const result = await securityGate.evaluateGate({
+      provider: providerQueFalla('NO_LAN_ROUTE'),
+      probeCorporateReachability: async () => ({
+        reachable: true,
+        dnsResolved: true,
+        method: 'tcp:443',
+      }),
+    });
+
+    expect(result.status).toBe('LIMITED');
+    expect(result.code).toBe('VPN_LIMITED');
+    expect(result.message).toContain('VPN');
+  });
+
+  it('queda BLOCKED con NO_LAN_DNS si falla SMB y la sonda indica que no resuelve DNS', async () => {
+    const result = await securityGate.evaluateGate({
+      provider: providerQueFalla('NO_LAN_TIMEOUT'),
+      probeCorporateReachability: async () => ({
+        reachable: false,
+        dnsResolved: false,
+        reason: 'NO_LAN_DNS',
+      }),
+    });
+
+    expect(result.status).toBe('BLOCKED');
+    expect(result.code).toBe('NO_LAN_DNS');
+  });
+
+  it('queda BLOCKED con NO_LAN_ROUTE si resuelve DNS pero no hay conectividad real', async () => {
+    const result = await securityGate.evaluateGate({
+      provider: providerQueFalla('NO_LAN_ROUTE'),
+      probeCorporateReachability: async () => ({
+        reachable: false,
+        dnsResolved: true,
+        reason: 'NO_LAN_ROUTE',
+      }),
+    });
+
+    expect(result.status).toBe('BLOCKED');
+    expect(result.code).toBe('NO_LAN_ROUTE');
+  });
+
+  it('nunca degrada a LIMITED ante NO_PERMISSION, NO_CONFIG o BAD_CONFIG aunque la sonda responda', async () => {
+    const probe = async () => ({ reachable: true, dnsResolved: true, method: 'tcp:443' });
+
+    for (const code of ['NO_PERMISSION', 'NO_CONFIG', 'BAD_CONFIG']) {
+      const result = await securityGate.evaluateGate({
+        provider: providerQueFalla(code),
+        probeCorporateReachability: probe,
+      });
+      expect(result.status).not.toBe('LIMITED');
+      expect(result.code).toBe(code);
+    }
+  });
+
+  it('nunca degrada a LIMITED solo por USERDNSDOMAIN sin sonda alcanzable', async () => {
+    const original = process.env.USERDNSDOMAIN;
+    process.env.USERDNSDOMAIN = 'dominio.interno';
+    try {
+      const result = await securityGate.evaluateGate({
+        provider: providerQueFalla('NO_LAN_ROUTE'),
+        probeCorporateReachability: async () => ({
+          reachable: false,
+          dnsResolved: false,
+          reason: 'NO_LAN_DNS',
+        }),
+      });
+      expect(result.status).toBe('BLOCKED');
+      expect(result.code).toBe('NO_LAN_DNS');
+    } finally {
+      if (original === undefined) delete process.env.USERDNSDOMAIN;
+      else process.env.USERDNSDOMAIN = original;
+    }
   });
 });
