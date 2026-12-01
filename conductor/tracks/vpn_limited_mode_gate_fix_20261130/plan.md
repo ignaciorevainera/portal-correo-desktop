@@ -44,7 +44,7 @@
 
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
-## Phase 3: Suite E2E (Playwright), Documentación y Quality Gate de Release
+## Phase 3: Suite E2E (Playwright), Documentación y Quality Gate de Release [checkpoint: 61abac3]
 
 - [x] Task: Agregar cobertura E2E Playwright para flujo VPN limitado y verificación de Gate (9076c2d)
   - [x] Crear `e2e/specs/12-vpn-limited-mode.spec.ts` (y actualizar POMs en `e2e/pom/` si corresponde) validando: entrada automática en Modo VPN limitado, presencia del banner, búsqueda de terminal en red viva, deshabilitación de VNC/`nbtstat`/`net user`, funcionamiento de Ping/`tracert`/Escáner, y transición a `READY` al reintentar.
@@ -57,4 +57,4 @@
 - [x] Task: Ejecutar validación integral de Quality & Security Gates (61abac3)
   - [x] Ejecutar `pnpm test` y `pnpm run release:check` verificando cero fallas de lint, tipos, contraste, auditoría de secretos, build y E2E.
 
-- [~] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md)

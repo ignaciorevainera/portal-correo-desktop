@@ -146,7 +146,7 @@
 
 ---
 
-- [~] **Track: Corrección de Security Gate y Modo VPN Limitado**
+- [x] **Track: Corrección de Security Gate y Modo VPN Limitado**
   *Link: [./tracks/vpn_limited_mode_gate_fix_20261130/index.md](./tracks/vpn_limited_mode_gate_fix_20261130/index.md)*
 
 
