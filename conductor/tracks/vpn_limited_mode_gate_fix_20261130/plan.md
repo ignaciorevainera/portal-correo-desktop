@@ -13,12 +13,12 @@
   - [x] Implementar pre-chequeo DNS + TCP `445` acotado y mapeo defensivo en `mapFsError` / `UncConfigProvider` (`electron/configProvider.cjs`).
   - [x] Verificar que todos los tests unitarios pasen.
 
-- [~] Task: Sonda de alcance corporativo real y activación automática de `LIMITED` (`VPN_LIMITED`) en `securityGate`
-  - [ ] Escribir tests unitarios fallidos en `src/services/securityGate.test.ts` verificando: (a) SMB `445` filtrado + DNS y conectividad real al host UNC -> `status: 'LIMITED'`, `code: 'VPN_LIMITED'`; (b) sin DNS -> `BLOCKED` (`NO_LAN_DNS`); (c) DNS resuelto sin respuesta real -> `BLOCKED` (`NO_LAN_ROUTE`); (d) `NO_PERMISSION`, `NO_CONFIG`, `BAD_CONFIG` nunca degradan a `LIMITED`; (e) `USERDNSDOMAIN` jamás autoriza ni degrada a `LIMITED`.
-  - [ ] Implementar la sonda paralela acotada (`<= 2000 ms`, TCP `443`/`80`/`3389`/`135` o fallback ICMP) y estado `STATUS.LIMITED` (`VPN_LIMITED`) en `electron/securityGate.cjs`.
-  - [ ] Verificar tests en verde y cobertura >80%.
+- [x] Task: Sonda de alcance corporativo real y activación automática de `LIMITED` (`VPN_LIMITED`) en `securityGate` (417e7ee)
+  - [x] Escribir tests unitarios fallidos en `src/services/securityGate.test.ts` verificando: (a) SMB `445` filtrado + DNS y conectividad real al host UNC -> `status: 'LIMITED'`, `code: 'VPN_LIMITED'`; (b) sin DNS -> `BLOCKED` (`NO_LAN_DNS`); (c) DNS resuelto sin respuesta real -> `BLOCKED` (`NO_LAN_ROUTE`); (d) `NO_PERMISSION`, `NO_CONFIG`, `BAD_CONFIG` nunca degradan a `LIMITED`; (e) `USERDNSDOMAIN` jamás autoriza ni degrada a `LIMITED`.
+  - [x] Implementar la sonda paralela acotada (`<= 2000 ms`, TCP `443`/`80`/`3389`/`135` o fallback ICMP) y estado `STATUS.LIMITED` (`VPN_LIMITED`) en `electron/securityGate.cjs`.
+  - [x] Verificar tests en verde y cobertura >80%.
 
-- [ ] Task: Integrar Modo VPN limitado en IPC handlers de `electron/main.cjs` y `electron/testHarness.cjs`
+- [~] Task: Integrar Modo VPN limitado en IPC handlers de `electron/main.cjs` y `electron/testHarness.cjs`
   - [ ] Escribir tests unitarios fallidos validando que en estado `LIMITED`: `pcd:search-terminal` omite SQL y usa red viva con dominio derivado; `pcd:subnet-scan-start` omite SQL y NetBIOS; `pcd:launch-vnc`, `pcd:launch-remote-smart` (rama VNC), `pcd:monitor-connect-remote` (rama VNC) y `pcd:cmd-start` (`nbtstat`, `netuser`) responden error controlado con motivo VPN.
   - [ ] Actualizar `electron/main.cjs` y `electron/testHarness.cjs` (soporte de modo mock `LIMITED` para Playwright E2E).
   - [ ] Confirmar todos los tests unitarios de proceso principal en verde.
