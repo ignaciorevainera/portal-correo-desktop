@@ -8,12 +8,12 @@
   - [x] Integrar el sufijo derivado como respaldo en `electron/dnsResolver.cjs` (`getNormalizedDomainSuffix`).
   - [x] Verificar que los tests pasen (Green) y refactorizar si corresponde.
 
-- [~] Task: Pre-chequeo rápido TCP `445` y mapeo defensivo de errores SMB Windows en `UncConfigProvider`
-  - [ ] Escribir tests unitarios fallidos en `src/test/configProvider.test.ts` cubriendo `errno: -4094` / `code: 'UNKNOWN'` en rutas UNC -> `NO_LAN_ROUTE`, timeout rápido de pre-chequeo TCP `445` (`2000 ms`) y preservación de `NO_LAN_DNS`, `NO_PERMISSION`, `NO_CONFIG` y `BAD_CONFIG`.
-  - [ ] Implementar pre-chequeo DNS + TCP `445` acotado y mapeo defensivo en `mapFsError` / `UncConfigProvider` (`electron/configProvider.cjs`).
-  - [ ] Verificar que todos los tests unitarios pasen.
+- [x] Task: Pre-chequeo rápido TCP `445` y mapeo defensivo de errores SMB Windows en `UncConfigProvider` (98bd77d)
+  - [x] Escribir tests unitarios fallidos en `src/test/configProvider.test.ts` cubriendo `errno: -4094` / `code: 'UNKNOWN'` en rutas UNC -> `NO_LAN_ROUTE`, timeout rápido de pre-chequeo TCP `445` (`2000 ms`) y preservación de `NO_LAN_DNS`, `NO_PERMISSION`, `NO_CONFIG` y `BAD_CONFIG`.
+  - [x] Implementar pre-chequeo DNS + TCP `445` acotado y mapeo defensivo en `mapFsError` / `UncConfigProvider` (`electron/configProvider.cjs`).
+  - [x] Verificar que todos los tests unitarios pasen.
 
-- [ ] Task: Sonda de alcance corporativo real y activación automática de `LIMITED` (`VPN_LIMITED`) en `securityGate`
+- [~] Task: Sonda de alcance corporativo real y activación automática de `LIMITED` (`VPN_LIMITED`) en `securityGate`
   - [ ] Escribir tests unitarios fallidos en `src/services/securityGate.test.ts` verificando: (a) SMB `445` filtrado + DNS y conectividad real al host UNC -> `status: 'LIMITED'`, `code: 'VPN_LIMITED'`; (b) sin DNS -> `BLOCKED` (`NO_LAN_DNS`); (c) DNS resuelto sin respuesta real -> `BLOCKED` (`NO_LAN_ROUTE`); (d) `NO_PERMISSION`, `NO_CONFIG`, `BAD_CONFIG` nunca degradan a `LIMITED`; (e) `USERDNSDOMAIN` jamás autoriza ni degrada a `LIMITED`.
   - [ ] Implementar la sonda paralela acotada (`<= 2000 ms`, TCP `443`/`80`/`3389`/`135` o fallback ICMP) y estado `STATUS.LIMITED` (`VPN_LIMITED`) en `electron/securityGate.cjs`.
   - [ ] Verificar tests en verde y cobertura >80%.
