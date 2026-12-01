@@ -69,6 +69,7 @@ interface TopbarProps {
   onSelectAccount?: (user: string) => void;
   onDirectVnc?: (pc: string) => void;
   onOpenSettings?: () => void;
+  isVpnLimited?: boolean;
 }
 
 // cmdk selecciona el primer ítem cuando su `value` es vacío; usar un valor
@@ -85,6 +86,7 @@ export function Topbar({
   onSelectAccount,
   onDirectVnc,
   onOpenSettings,
+  isVpnLimited = false,
 }: TopbarProps): React.JSX.Element {
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
@@ -465,7 +467,7 @@ export function Topbar({
                           </CommandItem>
 
                           <div className="flex shrink-0 items-center gap-1">
-                            {!isAccount && onDirectVnc && (
+                            {!isAccount && onDirectVnc && !isVpnLimited && (
                               <Button
                                 type="button"
                                 variant="ghost"

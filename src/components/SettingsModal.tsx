@@ -62,12 +62,16 @@ interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   currentVersion?: string;
+  isVpnLimited?: boolean;
+  onRetryGate?: () => Promise<void>;
 }
 
 export function SettingsModal({
   isOpen,
   onClose,
   currentVersion = APP_VERSION,
+  isVpnLimited = false,
+  onRetryGate,
 }: SettingsModalProps): React.JSX.Element {
   const [isChecking, setIsChecking] = useState(false);
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(
@@ -256,6 +260,9 @@ export function SettingsModal({
   const handleTestConnection = async () => {
     setIsTestingConn(true);
     try {
+      if (isVpnLimited && onRetryGate) {
+        await onRetryGate();
+      }
       const status = await testSqlConnection();
       setConnectionStatus(status);
       if (status.connected) {
@@ -275,13 +282,15 @@ export function SettingsModal({
     }
   };
 
-  const isConnected = connectionStatus?.connected === true;
+  const isConnected = connectionStatus?.connected === true && !isVpnLimited;
   const isConnectionKnown = connectionStatus !== null;
-  const connectionLabel = !isConnectionKnown
-    ? "Verificando…"
-    : isConnected
-      ? "SQL Online"
-      : "Modo Offline / Local";
+  const connectionLabel = isVpnLimited
+    ? "Modo VPN limitado"
+    : !isConnectionKnown
+      ? "Verificando…"
+      : isConnected
+        ? "SQL Online"
+        : "Modo Offline / Local";
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -470,11 +479,13 @@ export function SettingsModal({
 
               <div className="text-xs text-muted-foreground space-y-1">
                 <p role="status" aria-live="polite">
-                  {isConnected
-                    ? "Conexión establecida con el inventario corporativo."
-                    : isConnectionKnown
-                      ? "Sin conexión con el inventario corporativo; la aplicación opera en modo local."
-                      : "Consultando el estado de la conexión…"}
+                  {isVpnLimited
+                    ? "Conectado por VPN sin acceso al share SMB ni SQL Server. Podés reintentar el acceso completo al ingresar a la red interna."
+                    : isConnected
+                      ? "Conexión establecida con el inventario corporativo."
+                      : isConnectionKnown
+                        ? "Sin conexión con el inventario corporativo; la aplicación opera en modo local."
+                        : "Consultando el estado de la conexión…"}
                 </p>
                 <p>
                   La configuración se lee de la red corporativa en cada arranque.

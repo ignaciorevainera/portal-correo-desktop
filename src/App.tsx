@@ -772,6 +772,7 @@ export default function App(): React.JSX.Element {
           onSelectAccount={handleOpenAccount}
           onDirectVnc={handleLaunchVnc}
           onOpenSettings={() => setIsSettingsOpen(true)}
+          isVpnLimited={isVpnLimited}
         />
 
         {isVpnLimited && (
@@ -787,6 +788,7 @@ export default function App(): React.JSX.Element {
               pingMode={pingMode}
               pingTarget={pingTarget}
               pingLinePrefix={pingLinePrefix}
+              isVpnLimited={isVpnLimited}
               remoteProbe={remoteProbe}
               isProbingRemote={isProbingRemote}
               onLaunchSmartRemote={() => handleLaunchSmartRemote()}
@@ -885,7 +887,7 @@ export default function App(): React.JSX.Element {
                   <RotateCcw className="h-3 w-3" />
                   <span>Limpiar búsqueda</span>
                 </Button>
-                {isValidUsername(notFoundTerm) && (
+                {isValidUsername(notFoundTerm) && !isVpnLimited && (
                   <Button
                     variant="outline"
                     size="xs"
@@ -941,6 +943,7 @@ export default function App(): React.JSX.Element {
               <TerminalIdentity
                 terminal={terminal}
                 onQueryAccount={handleQueryAccount}
+                isVpnLimited={isVpnLimited}
               />
 
               {/* 2° Consola interna: ping automático y comandos de la quick bar */}
@@ -964,7 +967,7 @@ export default function App(): React.JSX.Element {
               <TerminalDetailsGrid terminal={terminal} />
 
               {/* 4° Alertas y reseteos unificados, ordenados por fecha */}
-              {isAdmin && (
+              {isAdmin && !isVpnLimited && (
                 <ActivityPanel
                   terminal={terminal}
                   onAddAlert={handleAddAlert}
@@ -980,6 +983,7 @@ export default function App(): React.JSX.Element {
           <OperatorContextMenu
             terminal={terminal}
             isPinging={isPinging}
+            isVpnLimited={isVpnLimited}
             onLaunchVnc={() => handleLaunchVnc()}
             onTogglePing={handleTogglePing}
             onLaunchMsra={() => handleLaunchMsra()}
@@ -1016,6 +1020,8 @@ export default function App(): React.JSX.Element {
               isOpen={isSettingsOpen}
               onClose={() => setIsSettingsOpen(false)}
               currentVersion={APP_VERSION}
+              isVpnLimited={isVpnLimited}
+              onRetryGate={handleRetryGate}
             />
           </React.Suspense>
         )}

@@ -8,9 +8,11 @@ import { splitUsernames } from "@/lib/usernames";
 export const TerminalIdentity = React.memo(function TerminalIdentity({
   terminal,
   onQueryAccount,
+  isVpnLimited = false,
 }: {
   terminal: TerminalData;
   onQueryAccount?: () => void;
+  isVpnLimited?: boolean;
 }): React.JSX.Element {
   const hostname =
     terminal.pc?.trim() && terminal.pc !== terminal.ip
@@ -64,11 +66,13 @@ export const TerminalIdentity = React.memo(function TerminalIdentity({
               size="icon-xs"
               aria-label="Consultar cuenta AD"
               title={
-                validUsers.length === 0
-                  ? "El usuario NT contiene caracteres no permitidos"
-                  : "Consultar cuenta AD"
+                isVpnLimited
+                  ? "Consulta de cuenta AD no disponible en Modo VPN limitado (requiere dominio)"
+                  : validUsers.length === 0
+                    ? "El usuario NT contiene caracteres no permitidos"
+                    : "Consultar cuenta AD"
               }
-              disabled={validUsers.length === 0}
+              disabled={validUsers.length === 0 || isVpnLimited}
               onClick={() => onQueryAccount?.()}
               className="shrink-0"
             >

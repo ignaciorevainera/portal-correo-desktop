@@ -34,6 +34,7 @@ export interface QuickActionsBarProps {
   onOpenSubnetScanner?: () => void;
   onRefreshUptime?: () => void;
   isRefreshingUptime?: boolean;
+  isVpnLimited?: boolean;
   terminal: TerminalData;
   isPinging: boolean;
   pingMode?: "standard" | "infinite";
@@ -58,6 +59,7 @@ export function QuickActionsBar({
   onOpenSubnetScanner,
   onRefreshUptime,
   isRefreshingUptime = false,
+  isVpnLimited = false,
   terminal,
   isPinging,
   pingMode = "standard",
@@ -116,7 +118,12 @@ export function QuickActionsBar({
   };
 
   // Determine Primary CTA visual state
-  const recommendedMethod = remoteProbe?.recommendedMethod ?? "vnc";
+  const recommendedMethod =
+    isVpnLimited && remoteProbe?.recommendedMethod === "vnc"
+      ? msraOpen
+        ? "msra"
+        : "none"
+      : (remoteProbe?.recommendedMethod ?? (isVpnLimited ? "none" : "vnc"));
 
   let ctaIcon = <MonitorPlay className="h-3.5 w-3.5 shrink-0 text-link mr-1" />;
   let ctaLabel = "Conectar VNC";
@@ -232,6 +239,12 @@ export function QuickActionsBar({
                 type="button"
                 variant="ghost"
                 size="sm"
+                disabled={isVpnLimited}
+                title={
+                  isVpnLimited
+                    ? "No disponible en Modo VPN limitado (puerto VNC filtrado y clave no disponible)"
+                    : undefined
+                }
                 onClick={() => {
                   setIsDropdownOpen(false);
                   handleAction("VNC Viewer", onLaunchVnc);
@@ -256,6 +269,11 @@ export function QuickActionsBar({
                   handleAction("Asistencia Remota MSRA", onLaunchMsra);
                 }}
                 aria-label="Iniciar Asistencia MSRA"
+                title={
+                  isVpnLimited
+                    ? "Disponible si el equipo responde; puede requerir credenciales de dominio"
+                    : undefined
+                }
                 className="justify-between text-xs w-full cursor-pointer h-8 px-2 hover:bg-muted"
               >
                 <span className="flex items-center gap-1.5">
@@ -432,6 +450,12 @@ export function QuickActionsBar({
                 type="button"
                 variant="ghost"
                 size="sm"
+                disabled={isVpnLimited}
+                title={
+                  isVpnLimited
+                    ? "No disponible en Modo VPN limitado (NetBIOS 137/139 filtrado)"
+                    : undefined
+                }
                 onClick={() => handleMoreAction(() => onRunDiagnostic?.("nbtstat"))}
                 aria-label="Ejecutar Nbtstat"
                 className="justify-start text-xs w-full cursor-pointer h-8 px-2 hover:bg-muted"
@@ -507,9 +531,13 @@ export function QuickActionsBar({
                       variant="ghost"
                       size="sm"
                       onClick={() => handleMoreAction(onRefreshUptime)}
-                      disabled={isRefreshingUptime}
+                      disabled={isRefreshingUptime || isVpnLimited}
                       aria-label="Refrescar Uptime"
-                      title="Refrescar tiempo de actividad"
+                      title={
+                        isVpnLimited
+                          ? "No disponible en Modo VPN limitado (requiere SQL corporativo)"
+                          : "Refrescar tiempo de actividad"
+                      }
                       className="justify-start text-xs w-full cursor-pointer h-8 px-2 hover:bg-muted"
                     >
                       <RotateCcw

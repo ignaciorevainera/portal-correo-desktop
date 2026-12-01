@@ -20,6 +20,7 @@ import {
 interface OperatorContextMenuProps {
   terminal?: TerminalData | null;
   isPinging: boolean;
+  isVpnLimited?: boolean;
   onLaunchVnc: () => void;
   onTogglePing: () => void;
   onLaunchMsra: () => void;
@@ -30,6 +31,7 @@ interface OperatorContextMenuProps {
 export function OperatorContextMenu({
   terminal,
   isPinging,
+  isVpnLimited = false,
   onLaunchVnc,
   onTogglePing,
   onLaunchMsra,
@@ -68,7 +70,12 @@ export function OperatorContextMenu({
       <ContextMenuLabel>Acciones · {terminal.pc}</ContextMenuLabel>
       <ContextMenuSeparator />
 
-      <ContextMenuItem onSelect={onLaunchVnc} aria-label="Conectar VNC Viewer">
+      <ContextMenuItem
+        onSelect={onLaunchVnc}
+        disabled={isVpnLimited}
+        title={isVpnLimited ? "VNC no disponible en Modo VPN limitado" : undefined}
+        aria-label="Conectar VNC Viewer"
+      >
         <MonitorPlay className="h-3.5 w-3.5 text-link" />
         Conectar VNC
         <ContextMenuShortcut>F2</ContextMenuShortcut>
@@ -105,7 +112,12 @@ export function OperatorContextMenu({
         Copiar Hostname
       </ContextMenuItem>
       {accountCount > 0 && onQueryAccount && (
-        <ContextMenuItem onSelect={onQueryAccount} aria-label="Ver cuenta AD">
+        <ContextMenuItem
+          onSelect={onQueryAccount}
+          disabled={isVpnLimited}
+          title={isVpnLimited ? "Requiere equipo unido al dominio" : undefined}
+          aria-label="Ver cuenta AD"
+        >
           <Users className="h-3.5 w-3.5 text-muted-foreground" />
           Ver cuenta AD
         </ContextMenuItem>
