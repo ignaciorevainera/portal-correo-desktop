@@ -3,11 +3,14 @@ import configManager from '../../electron/configManager.cjs';
 import {
   resolveNetworkTarget,
   createLiveNetworkTerminal,
+  setFallbackCorporateDomain,
+  getNormalizedDomainSuffix,
 } from '../../electron/dnsResolver.cjs';
 
 describe('dnsResolver & live network fallback (Zero-Secrets)', () => {
   beforeEach(() => {
     configManager.resetConfig();
+    setFallbackCorporateDomain('');
   });
 
   it('creates live network terminal data structure for reachable hosts', () => {
@@ -73,5 +76,29 @@ describe('dnsResolver & live network fallback (Zero-Secrets)', () => {
 
     expect(res).toBeNull();
     expect(elapsed).toBeLessThan(250);
+  });
+
+  it('uses fallbackCorporateDomain when SQL config and USERDNSDOMAIN are empty', async () => {
+    const prevDomain = process.env.USERDNSDOMAIN;
+    delete process.env.USERDNSDOMAIN;
+    try {
+      setFallbackCorporateDomain('vpn.example.local');
+      expect(getNormalizedDomainSuffix()).toBe('.vpn.example.local');
+
+      const mockDns = {
+        reverse: vi.fn(),
+        lookup: vi.fn().mockImplementation((host, cb) => {
+          if (host === 'PC-VPN-001.vpn.example.local') {
+            return cb(null, '192.0.2.55', 4);
+          }
+          cb(new Error('ENOTFOUND'));
+        }),
+      };
+
+      const res = await resolveNetworkTarget('PC-VPN-001', mockDns as any);
+      expect(res).toEqual({ ip: '192.0.2.55', hostname: 'PC-VPN-001' });
+    } finally {
+      if (prevDomain !== undefined) process.env.USERDNSDOMAIN = prevDomain;
+    }
   });
 });

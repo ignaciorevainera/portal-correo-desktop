@@ -54,4 +54,18 @@ function loadBootstrap(options = {}) {
   return { ...normalizeBootstrap({}, defaults), _path: candidates[0] || '', _found: false };
 }
 
-module.exports = { BOOTSTRAP_DIR, BOOTSTRAP_FILE, DEFAULTS, getBootstrapPath, normalizeBootstrap, loadBootstrap };
+function parseUncTarget(uncPath) {
+  if (typeof uncPath !== 'string') return { host: '', domain: '' };
+  const trimmed = uncPath.trim();
+  if (!trimmed.startsWith('\\\\')) return { host: '', domain: '' };
+  const host = trimmed.slice(2).split(/[\\/]/)[0].trim();
+  if (!host) return { host: '', domain: '' };
+  if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(host)) {
+    return { host, domain: '' };
+  }
+  const dotIndex = host.indexOf('.');
+  const domain = dotIndex > 0 ? host.slice(dotIndex + 1).trim() : '';
+  return { host, domain };
+}
+
+module.exports = { BOOTSTRAP_DIR, BOOTSTRAP_FILE, DEFAULTS, getBootstrapPath, normalizeBootstrap, loadBootstrap, parseUncTarget };

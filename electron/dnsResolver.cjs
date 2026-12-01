@@ -9,6 +9,12 @@ function isIpAddress(query) {
   return parts.every((p) => p >= 0 && p <= 255);
 }
 
+let fallbackCorporateDomain = '';
+
+function setFallbackCorporateDomain(domain) {
+  fallbackCorporateDomain = String(domain || '').trim().replace(/^\./, '');
+}
+
 function getNormalizedDomainSuffix(explicitDomain) {
   let raw =
     explicitDomain !== undefined
@@ -16,6 +22,9 @@ function getNormalizedDomainSuffix(explicitDomain) {
       : configManager.getConfig().corporateDomain || '';
   if (!raw && typeof process !== 'undefined' && process.env) {
     raw = process.env.USERDNSDOMAIN || '';
+  }
+  if (!raw && fallbackCorporateDomain) {
+    raw = fallbackCorporateDomain;
   }
   const trimmed = String(raw || '').trim().replace(/^\./, '');
   return trimmed ? `.${trimmed}` : '';
@@ -114,6 +123,7 @@ function createLiveNetworkTerminal(hostname, ip) {
 
 module.exports = {
   isIpAddress,
+  setFallbackCorporateDomain,
   getNormalizedDomainSuffix,
   resolveNetworkTarget,
   createLiveNetworkTerminal,

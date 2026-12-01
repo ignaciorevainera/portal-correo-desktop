@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-const { DEFAULTS, getBootstrapPath, normalizeBootstrap, loadBootstrap } = require('../../electron/bootstrap.cjs');
+const { DEFAULTS, getBootstrapPath, normalizeBootstrap, loadBootstrap, parseUncTarget } = require('../../electron/bootstrap.cjs');
 
 describe('bootstrap de máquina', () => {
   it('compone la ruta dentro de ProgramData con la nomenclatura del producto', () => {
@@ -75,5 +75,30 @@ describe('bootstrap de máquina', () => {
     });
 
     expect(cfg.uncConfigPath).toBe('\\\\host\\valido');
+  });
+
+  it('extrae host y dominio desde uncConfigPath FQDN válido', () => {
+    const res = parseUncTarget('\\\\servidor-01.corp.example.local\\portal-correo-desktop-config$\\portal-correo-desktop.config.json');
+    expect(res).toEqual({
+      host: 'servidor-01.corp.example.local',
+      domain: 'corp.example.local',
+    });
+  });
+
+  it('extrae host sin dominio cuando uncConfigPath usa IPv4 o hostname corto', () => {
+    expect(parseUncTarget('\\\\192.0.2.10\\share\\cfg.json')).toEqual({
+      host: '192.0.2.10',
+      domain: '',
+    });
+    expect(parseUncTarget('\\\\servidor-corto\\share\\cfg.json')).toEqual({
+      host: 'servidor-corto',
+      domain: '',
+    });
+  });
+
+  it('devuelve vacío ante rutas UNC inválidas o no UNC', () => {
+    expect(parseUncTarget('')).toEqual({ host: '', domain: '' });
+    expect(parseUncTarget('C:\\local\\config.json')).toEqual({ host: '', domain: '' });
+    expect(parseUncTarget(null)).toEqual({ host: '', domain: '' });
   });
 });
