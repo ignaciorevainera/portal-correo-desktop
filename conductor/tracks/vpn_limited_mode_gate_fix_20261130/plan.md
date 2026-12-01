@@ -46,11 +46,11 @@
 
 ## Phase 3: Suite E2E (Playwright), Documentación y Quality Gate de Release
 
-- [~] Task: Agregar cobertura E2E Playwright para flujo VPN limitado y verificación de Gate
-  - [ ] Crear `e2e/specs/12-vpn-limited-mode.spec.ts` (y actualizar POMs en `e2e/pom/` si corresponde) validando: entrada automática en Modo VPN limitado, presencia del banner, búsqueda de terminal en red viva, deshabilitación de VNC/`nbtstat`/`net user`, funcionamiento de Ping/`tracert`/Escáner, y transición a `READY` al reintentar.
-  - [ ] Ejecutar `pnpm run test:e2e` y confirmar paso completo sin regresiones en las 12 specs.
+- [x] Task: Agregar cobertura E2E Playwright para flujo VPN limitado y verificación de Gate (9076c2d)
+  - [x] Crear `e2e/specs/12-vpn-limited-mode.spec.ts` (y actualizar POMs en `e2e/pom/` si corresponde) validando: entrada automática en Modo VPN limitado, presencia del banner, búsqueda de terminal en red viva, deshabilitación de VNC/`nbtstat`/`net user`, funcionamiento de Ping/`tracert`/Escáner, y transición a `READY` al reintentar.
+  - [x] Ejecutar `pnpm run test:e2e` y confirmar paso completo sin regresiones en las 12 specs.
 
-- [ ] Task: Actualizar documentación operativa respetando Zero-Secrets
+- [~] Task: Actualizar documentación operativa respetando Zero-Secrets
   - [ ] Documentar el comportamiento de `Modo VPN limitado`, tiempos de detección y tabla de funcionalidades disponibles/limitadas en `docs/runbook-configuracion-inicial.md` (solo con placeholders `<EQUIPO>` y `<DOMINIO>`).
   - [ ] Verificar `src/test/securityAudit.test.ts` y `src/test/artifactSecrets.test.ts`.
 
