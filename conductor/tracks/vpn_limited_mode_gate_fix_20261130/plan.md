@@ -2,13 +2,13 @@
 
 ## Phase 1: Diagnóstico Rápido SMB, Extracción de Dominio y Estado `LIMITED` en Main Process
 
-- [ ] Task: Extraer host y sufijo de dominio desde `uncConfigPath` y soportar fallback en `dnsResolver`
-  - [ ] Escribir tests unitarios fallidos en `src/test/bootstrap.test.ts` y `src/services/dnsResolver.test.ts` para `parseUncTarget` (FQDN válido, IPv4 sin sufijo, rutas inválidas) y resolución de hostname corto sin `USERDNSDOMAIN` ni config SQL.
-  - [ ] Implementar extracción pura de `{ host, domain }` en `electron/bootstrap.cjs` sin modificar las claves permitidas de `bootstrap.json`.
-  - [ ] Integrar el sufijo derivado como respaldo en `electron/dnsResolver.cjs` (`getNormalizedDomainSuffix`).
-  - [ ] Verificar que los tests pasen (Green) y refactorizar si corresponde.
+- [x] Task: Extraer host y sufijo de dominio desde `uncConfigPath` y soportar fallback en `dnsResolver` (387cf34)
+  - [x] Escribir tests unitarios fallidos en `src/test/bootstrap.test.ts` y `src/services/dnsResolver.test.ts` para `parseUncTarget` (FQDN válido, IPv4 sin sufijo, rutas inválidas) y resolución de hostname corto sin `USERDNSDOMAIN` ni config SQL.
+  - [x] Implementar extracción pura de `{ host, domain }` en `electron/bootstrap.cjs` sin modificar las claves permitidas de `bootstrap.json`.
+  - [x] Integrar el sufijo derivado como respaldo en `electron/dnsResolver.cjs` (`getNormalizedDomainSuffix`).
+  - [x] Verificar que los tests pasen (Green) y refactorizar si corresponde.
 
-- [ ] Task: Pre-chequeo rápido TCP `445` y mapeo defensivo de errores SMB Windows en `UncConfigProvider`
+- [~] Task: Pre-chequeo rápido TCP `445` y mapeo defensivo de errores SMB Windows en `UncConfigProvider`
   - [ ] Escribir tests unitarios fallidos en `src/test/configProvider.test.ts` cubriendo `errno: -4094` / `code: 'UNKNOWN'` en rutas UNC -> `NO_LAN_ROUTE`, timeout rápido de pre-chequeo TCP `445` (`2000 ms`) y preservación de `NO_LAN_DNS`, `NO_PERMISSION`, `NO_CONFIG` y `BAD_CONFIG`.
   - [ ] Implementar pre-chequeo DNS + TCP `445` acotado y mapeo defensivo en `mapFsError` / `UncConfigProvider` (`electron/configProvider.cjs`).
   - [ ] Verificar que todos los tests unitarios pasen.
