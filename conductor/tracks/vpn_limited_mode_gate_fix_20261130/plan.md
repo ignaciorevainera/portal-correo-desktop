@@ -27,12 +27,12 @@
 
 ## Phase 2: Arranque `CHECKING`, Banner VPN Limitado y Degradación Explícita en UI (Renderer)
 
-- [~] Task: Eliminar estado inicial optimista `READY` y tipar `CHECKING` / `LIMITED` en Renderer
-  - [ ] Escribir tests unitarios fallidos en `src/services/electronClient.test.ts`, `src/lib/startupErrors.test.ts` y `src/test/VpnLimitedMode.test.tsx` para estado inicial `CHECKING` (sin mostrar UI principal antes de resolver Gate) y códigos `VPN_LIMITED` / `NO_LAN_ROUTE`.
-  - [ ] Extender tipos `GateStatus` / `GateStatusCode` en `src/services/electronClient.ts`, `src/lib/startupErrors.ts` y actualizar `src/App.tsx` con vista neutral de verificación (`CHECKING`, sin `backdrop-blur`) manteniendo resolución inmediata en modo web/mock.
-  - [ ] Verificar tests en verde.
+- [x] Task: Eliminar estado inicial optimista `READY` y tipar `CHECKING` / `LIMITED` en Renderer (da59131)
+  - [x] Escribir tests unitarios fallidos en `src/services/electronClient.test.ts`, `src/lib/startupErrors.test.ts` y `src/test/VpnLimitedMode.test.tsx` para estado inicial `CHECKING` (sin mostrar UI principal antes de resolver Gate) y códigos `VPN_LIMITED` / `NO_LAN_ROUTE`.
+  - [x] Extender tipos `GateStatus` / `GateStatusCode` en `src/services/electronClient.ts`, `src/lib/startupErrors.ts` y actualizar `src/App.tsx` con vista neutral de verificación (`CHECKING`, sin `backdrop-blur`) manteniendo resolución inmediata en modo web/mock.
+  - [x] Verificar tests en verde.
 
-- [ ] Task: Implementar banner persistente de Modo VPN limitado con reintento a acceso completo
+- [~] Task: Implementar banner persistente de Modo VPN limitado con reintento a acceso completo
   - [ ] Escribir tests unitarios fallidos en `src/test/VpnLimitedMode.test.tsx` cubriendo renderizado del banner cuando `gate.status === 'LIMITED'`, ausencia en `READY`, y transición en caliente `LIMITED` -> `READY` al presionar "Reintentar acceso completo".
   - [ ] Crear componente compacto `src/components/VpnModeBanner.tsx` (sin `backdrop-blur`, compatible con alto contraste y escalado de texto) e integrarlo en `src/App.tsx`.
   - [ ] Verificar tests en verde.
