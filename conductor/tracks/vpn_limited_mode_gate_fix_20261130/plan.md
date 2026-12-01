@@ -32,12 +32,12 @@
   - [x] Extender tipos `GateStatus` / `GateStatusCode` en `src/services/electronClient.ts`, `src/lib/startupErrors.ts` y actualizar `src/App.tsx` con vista neutral de verificación (`CHECKING`, sin `backdrop-blur`) manteniendo resolución inmediata en modo web/mock.
   - [x] Verificar tests en verde.
 
-- [~] Task: Implementar banner persistente de Modo VPN limitado con reintento a acceso completo
-  - [ ] Escribir tests unitarios fallidos en `src/test/VpnLimitedMode.test.tsx` cubriendo renderizado del banner cuando `gate.status === 'LIMITED'`, ausencia en `READY`, y transición en caliente `LIMITED` -> `READY` al presionar "Reintentar acceso completo".
-  - [ ] Crear componente compacto `src/components/VpnModeBanner.tsx` (sin `backdrop-blur`, compatible con alto contraste y escalado de texto) e integrarlo en `src/App.tsx`.
-  - [ ] Verificar tests en verde.
+- [x] Task: Implementar banner persistente de Modo VPN limitado con reintento a acceso completo (a196371)
+  - [x] Escribir tests unitarios fallidos en `src/test/VpnLimitedMode.test.tsx` cubriendo renderizado del banner cuando `gate.status === 'LIMITED'`, ausencia en `READY`, y transición en caliente `LIMITED` -> `READY` al presionar "Reintentar acceso completo".
+  - [x] Crear componente compacto `src/components/VpnModeBanner.tsx` (sin `backdrop-blur`, compatible con alto contraste y escalado de texto) e integrarlo en `src/App.tsx`.
+  - [x] Verificar tests en verde.
 
-- [ ] Task: Deshabilitar limpiamente funciones bloqueadas por VPN en controles de UI
+- [~] Task: Deshabilitar limpiamente funciones bloqueadas por VPN en controles de UI
   - [ ] Escribir tests unitarios fallidos en `src/test/QuickActionsBar.test.tsx`, `src/components/SettingsModal.test.tsx`, `src/test/NetUserFlow.test.tsx` y `src/test/VpnLimitedMode.test.tsx` comprobando deshabilitación con motivo claro de VNC, `nbtstat -A`, `net user /domain`, uptime/alertas SQL y estado de Ajustes en Modo VPN, manteniendo activos Ping, `.250`/`.231`, `tracert -d`, Escáner `/24`, Monitores flotantes, Portal MDA y MSRA (con aviso de dominio si el sondeo responde).
   - [ ] Implementar propagación de `isVpnLimited` y estados deshabilitados/tooltips en `src/components/QuickActionsBar.tsx`, `src/components/OperatorContextMenu.tsx`, `src/components/Topbar.tsx`, `src/components/SettingsModal.tsx` y `src/App.tsx`.
   - [ ] Verificar todos los tests unitarios de frontend en verde.
