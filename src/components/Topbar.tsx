@@ -11,6 +11,7 @@ import {
   Settings,
   X,
   MoreHorizontal,
+  ShieldAlert,
 } from "lucide-react";
 import {
   ThemeActionIcon,
@@ -70,6 +71,8 @@ interface TopbarProps {
   onDirectVnc?: (pc: string) => void;
   onOpenSettings?: () => void;
   isVpnLimited?: boolean;
+  showVpnIndicator?: boolean;
+  onShowVpnBanner?: () => void;
 }
 
 // cmdk selecciona el primer ítem cuando su `value` es vacío; usar un valor
@@ -87,6 +90,8 @@ export function Topbar({
   onDirectVnc,
   onOpenSettings,
   isVpnLimited = false,
+  showVpnIndicator = false,
+  onShowVpnBanner,
 }: TopbarProps): React.JSX.Element {
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
@@ -514,6 +519,21 @@ export function Topbar({
 
         {/* Indicadores de Estado y Acciones Rápidas */}
         <div className="flex items-center gap-2 app-no-drag">
+          {showVpnIndicator && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="topbar-vpn-indicator"
+              onClick={() => onShowVpnBanner?.()}
+              aria-label="Modo VPN limitado activo"
+              title="Modo VPN limitado activo: algunas funciones (SQL, VNC, NetBIOS y AD) están deshabilitadas. Clic para mostrar el aviso."
+              className="text-warning hover:text-warning hover:bg-warning/15 cursor-pointer px-2"
+            >
+              <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          )}
+
           {/* Grupo de botones compacto para acciones de Topbar */}
           <div
             role="group"

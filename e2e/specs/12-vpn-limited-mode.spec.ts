@@ -82,6 +82,15 @@ test.describe('E2E Suite 12: Modo VPN limitado y verificación de Gate', () => {
     await expect(page.getByRole('button', { name: 'Ejecutar Tracert' })).toBeEnabled();
     await expect(page.getByRole('button', { name: 'Escanear Subred' })).toBeEnabled();
 
+    // Ocultar banner -> muestra ícono sutil en Topbar con tooltip y al cliquearlo restaura el banner
+    await page.getByRole('button', { name: 'Ocultar aviso de modo VPN' }).click();
+    await expect(banner).toHaveCount(0, { timeout: 5000 });
+    const topbarIndicator = page.getByTestId('topbar-vpn-indicator');
+    await expect(topbarIndicator).toBeVisible();
+    await expect(topbarIndicator).toHaveAttribute('title', /Modo VPN limitado activo/i);
+    await topbarIndicator.click();
+    await expect(banner).toBeVisible();
+
     // Reintentar acceso completo -> transiciona a READY y desaparece el banner
     await page.getByRole('button', { name: 'Reintentar acceso completo' }).click();
     await expect(banner).toHaveCount(0, { timeout: 5000 });

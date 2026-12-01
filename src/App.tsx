@@ -141,6 +141,7 @@ export default function App(): React.JSX.Element {
     };
   });
   const [isRetryingGate, setIsRetryingGate] = useState(false);
+  const [isVpnBannerDismissed, setIsVpnBannerDismissed] = useState(false);
 
   useEffect(() => {
     let cancelado = false;
@@ -157,7 +158,11 @@ export default function App(): React.JSX.Element {
   const handleRetryGate = async () => {
     setIsRetryingGate(true);
     try {
-      setGate(await retrySecurityGate());
+      const nextGate = await retrySecurityGate();
+      setGate(nextGate);
+      if (nextGate.status !== "LIMITED") {
+        setIsVpnBannerDismissed(false);
+      }
     } finally {
       setIsRetryingGate(false);
     }
@@ -737,6 +742,8 @@ export default function App(): React.JSX.Element {
 
   const isAccountView = !terminal && Boolean(accountQuery);
   const isVpnLimited = gate.status === "LIMITED";
+  const showVpnBanner = isVpnLimited && !isVpnBannerDismissed;
+  const showTopbarVpnIndicator = isVpnLimited && isVpnBannerDismissed;
 
   if (gate.status === "CHECKING") {
     return (
@@ -773,15 +780,27 @@ export default function App(): React.JSX.Element {
           onDirectVnc={handleLaunchVnc}
           onOpenSettings={() => setIsSettingsOpen(true)}
           isVpnLimited={isVpnLimited}
+          showVpnIndicator={showTopbarVpnIndicator}
+          onShowVpnBanner={() => setIsVpnBannerDismissed(false)}
         />
 
-        {isVpnLimited && (
-          <VpnModeBanner onRetry={handleRetryGate} isRetrying={isRetryingGate} />
+        {showVpnBanner && (
+          <VpnModeBanner
+            onRetry={handleRetryGate}
+            isRetrying={isRetryingGate}
+            onDismiss={() => setIsVpnBannerDismissed(true)}
+          />
         )}
 
         {/* Barra de Comandos Fija (siempre debajo del header, sin contenido pasando por debajo) */}
         {terminal && (
-          <section className="shrink-0 px-3.5 pt-0 pb-2 border-b border-border bg-card/40">
+          <section
+            data-testid="quick-actions-section"
+            className={cn(
+              "shrink-0 px-3.5 pb-2 border-b border-border bg-card/40",
+              showVpnBanner ? "pt-2" : "pt-0",
+            )}
+          >
             <QuickActionsBar
               terminal={terminal}
               isPinging={isPinging}

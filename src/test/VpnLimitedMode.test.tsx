@@ -220,4 +220,68 @@ describe("VpnLimitedMode & CHECKING startup", () => {
     await screen.findByTestId("terminal-identity");
     expect(screen.getByRole("button", { name: "Consultar cuenta AD" })).toBeDisabled();
   });
+
+  it("separa visualmente QuickActionsBar cuando el banner VPN está visible y permite ocultarlo mostrando un ícono sutil en Topbar", async () => {
+    (window as any).electronAPI = {
+      getSecurityStatus: vi.fn().mockResolvedValue({
+        status: "LIMITED",
+        code: "VPN_LIMITED",
+        message: "Modo VPN limitado",
+        source: "unc",
+        configPath: "",
+      }),
+      retrySecurity: vi.fn(),
+      isAdmin: vi.fn().mockResolvedValue(false),
+      getUiPreferences: vi.fn().mockResolvedValue(null),
+      onAutofocusSearch: vi.fn().mockReturnValue(() => {}),
+      onMonitorNotice: vi.fn().mockReturnValue(() => {}),
+      onMonitorRemoteResult: vi.fn().mockReturnValue(() => {}),
+      setMonitorTarget: vi.fn(),
+      searchTerminal: vi.fn().mockResolvedValue({
+        source: "network",
+        data: MOCK_TERM,
+      }),
+      probeRemote: vi.fn().mockResolvedValue({
+        host: "192.0.2.101",
+        vncPort: null,
+        port5901Open: false,
+        port5900Open: false,
+        msraAvailable: true,
+        recommendedMethod: "msra",
+      }),
+      startPing: vi.fn(),
+      stopPing: vi.fn().mockResolvedValue(true),
+      onPingData: vi.fn().mockReturnValue(() => {}),
+      onPingEnd: vi.fn().mockReturnValue(() => {}),
+    };
+
+    render(<App />);
+
+    const banner = await screen.findByTestId("vpn-mode-banner");
+    expect(screen.queryByTestId("topbar-vpn-indicator")).not.toBeInTheDocument();
+
+    const input = screen.getByRole("combobox", { name: /Buscar terminal, IP o usuario/i });
+    fireEvent.change(input, { target: { value: "192.0.2.101" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    const quickSection = await screen.findByTestId("quick-actions-section");
+    expect(quickSection.className).toContain("pt-2");
+
+    const hideBtn = screen.getByRole("button", { name: /Ocultar aviso de modo VPN/i });
+    fireEvent.click(hideBtn);
+
+    expect(screen.queryByTestId("vpn-mode-banner")).not.toBeInTheDocument();
+    expect(quickSection.className).toContain("pt-0");
+
+    const topbarIndicator = screen.getByTestId("topbar-vpn-indicator");
+    expect(topbarIndicator).toBeInTheDocument();
+    expect(topbarIndicator).toHaveAttribute(
+      "title",
+      expect.stringMatching(/modo vpn.*l[ií]mites|limitado/i),
+    );
+
+    fireEvent.click(topbarIndicator);
+    expect(await screen.findByTestId("vpn-mode-banner")).toBeInTheDocument();
+    expect(screen.queryByTestId("topbar-vpn-indicator")).not.toBeInTheDocument();
+  });
 });
