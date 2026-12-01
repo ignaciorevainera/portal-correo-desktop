@@ -30,6 +30,8 @@ describe('configProvider', () => {
     expect(mapFsError({ code: 'EAI_AGAIN' })).toBe('NO_LAN_DNS');
     expect(mapFsError({ code: 'ENETUNREACH' })).toBe('NO_LAN_ROUTE');
     expect(mapFsError({ code: 'ECONNREFUSED' })).toBe('NO_LAN_ROUTE');
+    expect(mapFsError({ code: 'UNKNOWN', errno: -4094 })).toBe('NO_LAN_ROUTE');
+    expect(mapFsError({ code: 'UNKNOWN', path: '\\\\host\\share\\cfg.json' })).toBe('NO_LAN_ROUTE');
     expect(mapFsError({ code: 'RARO' })).toBe('UNKNOWN');
   });
 
@@ -171,5 +173,50 @@ describe('configProvider', () => {
     } catch (err: any) {
       expect(err.code).toBe('NO_CONFIG');
     }
+  });
+
+  it('aborta lectura UNC con NO_LAN_DNS si pre-chequeo DNS falla', async () => {
+    let readCalled = false;
+    const provider = new UncConfigProvider({
+      configPath: '\\\\servidor.corp.example.local\\share\\cfg.json',
+      readFile: async () => {
+        readCalled = true;
+        return JSON.stringify(CONFIG_VALIDA);
+      },
+      preflightCheck: async () => ({ ok: false, code: 'NO_LAN_DNS', message: 'DNS no resuelve' }),
+    });
+
+    await expect(provider.getConfig()).rejects.toMatchObject({ code: 'NO_LAN_DNS' });
+    expect(readCalled).toBe(false);
+  });
+
+  it('aborta lectura UNC con NO_LAN_ROUTE si puerto 445 está filtrado en pre-chequeo', async () => {
+    let readCalled = false;
+    const provider = new UncConfigProvider({
+      configPath: '\\\\servidor.corp.example.local\\share\\cfg.json',
+      readFile: async () => {
+        readCalled = true;
+        return JSON.stringify(CONFIG_VALIDA);
+      },
+      preflightCheck: async () => ({ ok: false, code: 'NO_LAN_ROUTE', message: 'TCP 445 filtrado' }),
+    });
+
+    await expect(provider.getConfig()).rejects.toMatchObject({ code: 'NO_LAN_ROUTE' });
+    expect(readCalled).toBe(false);
+  });
+
+  it('traduce error UNKNOWN/-4094 en lectura UNC a NO_LAN_ROUTE', async () => {
+    const provider = new UncConfigProvider({
+      configPath: '\\\\host\\share\\portal-correo-desktop.config.json',
+      preflightCheck: async () => ({ ok: true }),
+      readFile: async () => {
+        const err: any = new Error('UNKNOWN: unknown error');
+        err.code = 'UNKNOWN';
+        err.errno = -4094;
+        throw err;
+      },
+    });
+
+    await expect(provider.getConfig()).rejects.toMatchObject({ code: 'NO_LAN_ROUTE' });
   });
 });
