@@ -25,7 +25,7 @@
 
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
-## Phase 2: Arranque `CHECKING`, Banner VPN Limitado y Degradación Explícita en UI (Renderer)
+## Phase 2: Arranque `CHECKING`, Banner VPN Limitado y Degradación Explícita en UI (Renderer) [checkpoint: 36dd13f]
 
 - [x] Task: Eliminar estado inicial optimista `READY` y tipar `CHECKING` / `LIMITED` en Renderer (da59131)
   - [x] Escribir tests unitarios fallidos en `src/services/electronClient.test.ts`, `src/lib/startupErrors.test.ts` y `src/test/VpnLimitedMode.test.tsx` para estado inicial `CHECKING` (sin mostrar UI principal antes de resolver Gate) y códigos `VPN_LIMITED` / `NO_LAN_ROUTE`.
@@ -42,11 +42,11 @@
   - [x] Implementar propagación de `isVpnLimited` y estados deshabilitados/tooltips en `src/components/QuickActionsBar.tsx`, `src/components/OperatorContextMenu.tsx`, `src/components/Topbar.tsx`, `src/components/SettingsModal.tsx` y `src/App.tsx`.
   - [x] Verificar todos los tests unitarios de frontend en verde.
 
-- [~] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 3: Suite E2E (Playwright), Documentación y Quality Gate de Release
 
-- [ ] Task: Agregar cobertura E2E Playwright para flujo VPN limitado y verificación de Gate
+- [~] Task: Agregar cobertura E2E Playwright para flujo VPN limitado y verificación de Gate
   - [ ] Crear `e2e/specs/12-vpn-limited-mode.spec.ts` (y actualizar POMs en `e2e/pom/` si corresponde) validando: entrada automática en Modo VPN limitado, presencia del banner, búsqueda de terminal en red viva, deshabilitación de VNC/`nbtstat`/`net user`, funcionamiento de Ping/`tracert`/Escáner, y transición a `READY` al reintentar.
   - [ ] Ejecutar `pnpm run test:e2e` y confirmar paso completo sin regresiones en las 12 specs.
 
