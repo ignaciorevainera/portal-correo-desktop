@@ -236,8 +236,23 @@ Instalar `release\Portal Correo Desktop Setup <version>.exe` en un equipo de la 
 | Escenario | Resultado esperado |
 | --- | --- |
 | Equipo en la red, con acceso al share | Interfaz normal |
+| Equipo en VPN (puerto 445 filtrado, `<EQUIPO>.<DOMINIO>` alcanzable por DNS y TCP/ICMP) | **Modo VPN limitado** automático en `<= 3.5 s` con banner y botón de reintento |
 | Equipo en la red, sin pertenencia al grupo | Bloqueo con `NO_PERMISSION` |
 | Equipo fuera de la red | Bloqueo con `NO_LAN_ROUTE` o `NO_LAN_DNS` |
+
+### Modo VPN limitado (diagnóstico remoto parcial)
+
+Cuando el puerto SMB `445` está filtrado por el firewall de la VPN pero el equipo resuelve `<EQUIPO>.<DOMINIO>` por DNS corporativo y responde conectividad real (TCP `443`/`80`/`3389`/`135` o ICMP dentro de `2 s`), la app evita la espera de 22 s y habilita automáticamente el **Modo VPN limitado** con un banner superior para reintentar el acceso completo al regresar a la LAN.
+
+| Capacidad | En Modo VPN limitado | Motivo |
+| --- | --- | --- |
+| Búsqueda por IP / hostname corto | Activa (red viva) | Usa DNS corporativo y sufijo `<DOMINIO>` derivado de `uncConfigPath` |
+| Ping (`-4`, `-t`, `.250`, `.231`), monitores flotantes y `tracert -d` | Activos | ICMP permitido por túnel VPN |
+| Escáner de subred `/24` | Parcial (ICMP + DNS/ping `-a`) | Omite SQL y NetBIOS filtrados |
+| MSRA | Activo si responde sonda | Puede requerir credenciales de dominio |
+| Portal MDA y Auto-updater | Activos | HTTPS permitido por VPN |
+| Inventario SQL, uptime SQL, alertas y reseteos | Deshabilitados | Puerto SQL `1433` filtrado por VPN y sin config del share |
+| VNC Viewer, `nbtstat -A` y `net user /domain` | Deshabilitados | Puertos VNC/NetBIOS filtrados y equipo fuera de dominio |
 
 ---
 
@@ -302,7 +317,7 @@ reintentarla; no expone el diagnóstico interno (código, origen ni bootstrap).
 | `NO_CONFIG` | Share accesible, archivo ausente | Nombre y ruta del archivo |
 | `BAD_CONFIG` | Archivo inválido o incompleto | Falta `dbServer`, `dbUser` o `dbPassword` |
 | `SECRET_UNAVAILABLE` | No se pudo obtener la clave VNC | `vncPassword` vacío en el archivo |
-| `UNKNOWN` | Fallo inesperado | Consola de Electron |
+| `UNKNOWN` | Fallo inesperado (los errores de red UNC `ERROR_BAD_NETPATH` se mapean a `NO_LAN_ROUTE`) | Consola de Electron |
 
 ---
 
