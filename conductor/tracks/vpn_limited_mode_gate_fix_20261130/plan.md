@@ -1,6 +1,6 @@
 # Plan de Implementación: Corrección de Security Gate y Modo VPN Limitado
 
-## Phase 1: Diagnóstico Rápido SMB, Extracción de Dominio y Estado `LIMITED` en Main Process
+## Phase 1: Diagnóstico Rápido SMB, Extracción de Dominio y Estado `LIMITED` en Main Process [checkpoint: 4918450]
 
 - [x] Task: Extraer host y sufijo de dominio desde `uncConfigPath` y soportar fallback en `dnsResolver` (387cf34)
   - [x] Escribir tests unitarios fallidos en `src/test/bootstrap.test.ts` y `src/services/dnsResolver.test.ts` para `parseUncTarget` (FQDN válido, IPv4 sin sufijo, rutas inválidas) y resolución de hostname corto sin `USERDNSDOMAIN` ni config SQL.
@@ -23,11 +23,11 @@
   - [x] Actualizar `electron/main.cjs` y `electron/testHarness.cjs` (soporte de modo mock `LIMITED` para Playwright E2E).
   - [x] Confirmar todos los tests unitarios de proceso principal en verde.
 
-- [~] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 2: Arranque `CHECKING`, Banner VPN Limitado y Degradación Explícita en UI (Renderer)
 
-- [ ] Task: Eliminar estado inicial optimista `READY` y tipar `CHECKING` / `LIMITED` en Renderer
+- [~] Task: Eliminar estado inicial optimista `READY` y tipar `CHECKING` / `LIMITED` en Renderer
   - [ ] Escribir tests unitarios fallidos en `src/services/electronClient.test.ts`, `src/lib/startupErrors.test.ts` y `src/test/VpnLimitedMode.test.tsx` para estado inicial `CHECKING` (sin mostrar UI principal antes de resolver Gate) y códigos `VPN_LIMITED` / `NO_LAN_ROUTE`.
   - [ ] Extender tipos `GateStatus` / `GateStatusCode` en `src/services/electronClient.ts`, `src/lib/startupErrors.ts` y actualizar `src/App.tsx` con vista neutral de verificación (`CHECKING`, sin `backdrop-blur`) manteniendo resolución inmediata en modo web/mock.
   - [ ] Verificar tests en verde.
