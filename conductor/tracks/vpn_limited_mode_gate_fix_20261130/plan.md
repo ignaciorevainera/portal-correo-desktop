@@ -37,12 +37,12 @@
   - [x] Crear componente compacto `src/components/VpnModeBanner.tsx` (sin `backdrop-blur`, compatible con alto contraste y escalado de texto) e integrarlo en `src/App.tsx`.
   - [x] Verificar tests en verde.
 
-- [~] Task: Deshabilitar limpiamente funciones bloqueadas por VPN en controles de UI
-  - [ ] Escribir tests unitarios fallidos en `src/test/QuickActionsBar.test.tsx`, `src/components/SettingsModal.test.tsx`, `src/test/NetUserFlow.test.tsx` y `src/test/VpnLimitedMode.test.tsx` comprobando deshabilitación con motivo claro de VNC, `nbtstat -A`, `net user /domain`, uptime/alertas SQL y estado de Ajustes en Modo VPN, manteniendo activos Ping, `.250`/`.231`, `tracert -d`, Escáner `/24`, Monitores flotantes, Portal MDA y MSRA (con aviso de dominio si el sondeo responde).
-  - [ ] Implementar propagación de `isVpnLimited` y estados deshabilitados/tooltips en `src/components/QuickActionsBar.tsx`, `src/components/OperatorContextMenu.tsx`, `src/components/Topbar.tsx`, `src/components/SettingsModal.tsx` y `src/App.tsx`.
-  - [ ] Verificar todos los tests unitarios de frontend en verde.
+- [x] Task: Deshabilitar limpiamente funciones bloqueadas por VPN en controles de UI (36dd13f)
+  - [x] Escribir tests unitarios fallidos en `src/test/QuickActionsBar.test.tsx`, `src/components/SettingsModal.test.tsx`, `src/test/NetUserFlow.test.tsx` y `src/test/VpnLimitedMode.test.tsx` comprobando deshabilitación con motivo claro de VNC, `nbtstat -A`, `net user /domain`, uptime/alertas SQL y estado de Ajustes en Modo VPN, manteniendo activos Ping, `.250`/`.231`, `tracert -d`, Escáner `/24`, Monitores flotantes, Portal MDA y MSRA (con aviso de dominio si el sondeo responde).
+  - [x] Implementar propagación de `isVpnLimited` y estados deshabilitados/tooltips en `src/components/QuickActionsBar.tsx`, `src/components/OperatorContextMenu.tsx`, `src/components/Topbar.tsx`, `src/components/SettingsModal.tsx` y `src/App.tsx`.
+  - [x] Verificar todos los tests unitarios de frontend en verde.
 
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [~] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 3: Suite E2E (Playwright), Documentación y Quality Gate de Release
 
