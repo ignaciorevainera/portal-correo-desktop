@@ -26,6 +26,7 @@ const SettingsModal = React.lazy(() =>
   })),
 );
 import { BlockedScreen } from "./components/BlockedScreen";
+import { VpnModeBanner } from "./components/VpnModeBanner";
 import {
   addAlertToTerminal,
   closeAlertOnTerminal,
@@ -772,6 +773,10 @@ export default function App(): React.JSX.Element {
           onDirectVnc={handleLaunchVnc}
           onOpenSettings={() => setIsSettingsOpen(true)}
         />
+
+        {isVpnLimited && (
+          <VpnModeBanner onRetry={handleRetryGate} isRetrying={isRetryingGate} />
+        )}
 
         {/* Barra de Comandos Fija (siempre debajo del header, sin contenido pasando por debajo) */}
         {terminal && (
