@@ -50,11 +50,11 @@
   - [x] Crear `e2e/specs/12-vpn-limited-mode.spec.ts` (y actualizar POMs en `e2e/pom/` si corresponde) validando: entrada automática en Modo VPN limitado, presencia del banner, búsqueda de terminal en red viva, deshabilitación de VNC/`nbtstat`/`net user`, funcionamiento de Ping/`tracert`/Escáner, y transición a `READY` al reintentar.
   - [x] Ejecutar `pnpm run test:e2e` y confirmar paso completo sin regresiones en las 12 specs.
 
-- [~] Task: Actualizar documentación operativa respetando Zero-Secrets
-  - [ ] Documentar el comportamiento de `Modo VPN limitado`, tiempos de detección y tabla de funcionalidades disponibles/limitadas en `docs/runbook-configuracion-inicial.md` (solo con placeholders `<EQUIPO>` y `<DOMINIO>`).
-  - [ ] Verificar `src/test/securityAudit.test.ts` y `src/test/artifactSecrets.test.ts`.
+- [x] Task: Actualizar documentación operativa respetando Zero-Secrets (61abac3)
+  - [x] Documentar el comportamiento de `Modo VPN limitado`, tiempos de detección y tabla de funcionalidades disponibles/limitadas en `docs/runbook-configuracion-inicial.md` (solo con placeholders `<EQUIPO>` y `<DOMINIO>`).
+  - [x] Verificar `src/test/securityAudit.test.ts` y `src/test/artifactSecrets.test.ts`.
 
-- [ ] Task: Ejecutar validación integral de Quality & Security Gates
+- [~] Task: Ejecutar validación integral de Quality & Security Gates
   - [ ] Ejecutar `pnpm test` y `pnpm run release:check` verificando cero fallas de lint, tipos, contraste, auditoría de secretos, build y E2E.
 
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
