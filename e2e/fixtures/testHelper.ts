@@ -1,10 +1,12 @@
 import { Page } from '@playwright/test';
 import path from 'path';
 import { MOCK_TERMINALS, MOCK_GATE_STATUS, MOCK_SUBNET_HOSTS } from '../fixtures/mockData';
+import type { GateStatus } from '../../src/services/electronClient';
 
 export interface HarnessOptions {
   activeTerminalQuery?: string;
-  gateStatus?: typeof MOCK_GATE_STATUS;
+  gateStatus?: GateStatus;
+  retryGateStatus?: GateStatus;
 }
 
 /**
@@ -20,8 +22,9 @@ export async function setupElectronMock(page: Page, options: HarnessOptions = {}
     calls.push({ channel, args });
   });
 
-  await page.addInitScript((mockData: { terminals: typeof MOCK_TERMINALS; gate: typeof MOCK_GATE_STATUS; hosts: typeof MOCK_SUBNET_HOSTS }) => {
+  await page.addInitScript((mockData: { terminals: typeof MOCK_TERMINALS; gate: GateStatus; retryGate?: GateStatus; hosts: typeof MOCK_SUBNET_HOSTS }) => {
     const listeners: Record<string, Function[]> = {};
+    let currentGate = mockData.gate;
 
     (window as any).monitorAPI = {
       getContext: async () => ({
@@ -117,7 +120,29 @@ export async function setupElectronMock(page: Page, options: HarnessOptions = {}
       },
       getGateStatus: async () => {
         (window as any).__recordIpcCall('getGateStatus', []);
-        return mockData.gate;
+        return currentGate;
+      },
+      getSecurityStatus: async () => {
+        (window as any).__recordIpcCall('getSecurityStatus', []);
+        return currentGate;
+      },
+      retrySecurity: async () => {
+        (window as any).__recordIpcCall('retrySecurity', []);
+        if (mockData.retryGate) {
+          currentGate = mockData.retryGate;
+        }
+        return currentGate;
+      },
+      probeRemote: async (target: string) => {
+        (window as any).__recordIpcCall('probeRemote', [target]);
+        return {
+          host: target,
+          vncPort: currentGate.status === 'LIMITED' ? null : 5901,
+          port5901Open: currentGate.status !== 'LIMITED',
+          port5900Open: false,
+          msraAvailable: true,
+          recommendedMethod: currentGate.status === 'LIMITED' ? 'msra' : 'vnc',
+        };
       },
       startSubnetScan: (subnet: string) => {
         (window as any).__recordIpcCall('startSubnetScan', [subnet]);
@@ -218,6 +243,7 @@ export async function setupElectronMock(page: Page, options: HarnessOptions = {}
   }, {
     terminals: MOCK_TERMINALS,
     gate: options.gateStatus || MOCK_GATE_STATUS,
+    retryGate: options.retryGateStatus,
     hosts: MOCK_SUBNET_HOSTS,
   });
 

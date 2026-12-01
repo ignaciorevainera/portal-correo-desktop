@@ -117,6 +117,11 @@ export function QuickActionsBar({
     }
   };
 
+  const vncPortOpen = Boolean(
+    remoteProbe?.port5901Open || remoteProbe?.port5900Open,
+  );
+  const msraOpen = Boolean(remoteProbe?.msraAvailable);
+
   // Determine Primary CTA visual state
   const recommendedMethod =
     isVpnLimited && remoteProbe?.recommendedMethod === "vnc"
@@ -140,11 +145,6 @@ export function QuickActionsBar({
     ctaIcon = <AlertCircle className="h-3.5 w-3.5 shrink-0 text-warning mr-1" />;
     ctaLabel = "Sin Acceso (Reintentar)";
   }
-
-  const vncPortOpen = Boolean(
-    remoteProbe?.port5901Open || remoteProbe?.port5900Open,
-  );
-  const msraOpen = Boolean(remoteProbe?.msraAvailable);
 
   const siteTargets = deriveSiteTargets(terminal.ip);
   const diagnosticSectionId = useId();
