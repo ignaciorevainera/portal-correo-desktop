@@ -154,3 +154,8 @@
 
 
 
+
+---
+
+- [ ] **Track: Resolución de PRs Pendientes de Dependabot (#6–#9)**
+  *Link: [./tracks/dependabot_prs_resolution_20261204/index.md](./tracks/dependabot_prs_resolution_20261204/index.md)*
