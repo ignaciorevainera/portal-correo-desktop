@@ -19,40 +19,6 @@ Aplicación nativa moderna basada en Electron, React 19, TypeScript y Tailwind C
    - Provisión mediante archivo externo `portal-correo-desktop.config.json` alojado en un share corporativo con ACL de AD. El instalador publicado no contiene secretos.
    - Candado por alcanzabilidad real: la aplicación sólo se desbloquea si logra leer la configuración desde la red corporativa. La pertenencia al dominio **no** autoriza por sí sola.
 
-## 🛠️ Configuración de Desarrollo Local
-
-La aplicación no guarda credenciales en el equipo. En producción lee su configuración
-de un share corporativo; en desarrollo usa variables de entorno `PCD_*` o un archivo
-local no versionado.
-
-1. Para trabajar con variables de entorno, copiá `.env.example` a `.env` y completá los valores.
-2. Para trabajar con archivo, copiá `portal-correo-desktop.config.example.json` a
-   `portal-correo-desktop.config.local.json`. El proveedor de desarrollo no lee `.env`:
-   usa las variables de entorno del proceso o ese archivo.
-
-```bash
-corepack enable
-pnpm install --frozen-lockfile
-pnpm run dev           # Vite en modo web
-pnpm exec electron .   # Escritorio (variables PCD_* o el config local)
-pnpm run build
-pnpm test
-pnpm run release:check # Auditoría Zero-Secrets, audit:deps, contraste, build y E2E
-```
-
-Tras clonar usá `pnpm install --frozen-lockfile`: el lockfile versionado fija las
-versiones auditadas y `pnpm audit --audit-level=high` valida tanto producción como Electron.
-
-### Modelo de configuración en producción
-
-| Artefacto | Ubicación |
-| --- | --- |
-| Bootstrap de máquina | `%ProgramData%\portal-correo-desktop\bootstrap.json` |
-| Configuración corporativa | `\\<HOST>\portal-correo-desktop-config$\portal-correo-desktop.config.json` |
-
-Si la aplicación no alcanza el share, se bloquea y muestra un código de diagnóstico
-(`NO_LAN_ROUTE`, `NO_PERMISSION`, `NO_CONFIG`, `BAD_CONFIG`).
-
 ## 🩺 Solución de problemas de arranque en escritorio
 
 ### La ventana no aparece y el proceso termina solo (`Renderer process launch-failed`)
